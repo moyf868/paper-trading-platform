@@ -1,0 +1,286 @@
+{
+  "checked_ms": 1796661362350,
+  "synthetic": false,
+  "ledger_written": false,
+  "checks": {
+    "pm_rules": "readable",
+    "um_book_and_taker_fee": "readable",
+    "interest_rule": "readable"
+  },
+  "public_rules": {
+    "architecture": "public_market_official_rules_local_ledger",
+    "exchange_credentials_required": false,
+    "account_tier": "regular_user_no_BNB_discount",
+    "items": [
+      {
+        "kind": "um_fees",
+        "title": "USDT 永续普通用户费率",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/en/vip-institutional-services?tab=holder",
+        "captured_ms": 1796657103120,
+        "effective_ms": 1796657103120,
+        "valid_until_ms": null,
+        "version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+        "method": "public_page_observation",
+        "entries": 1,
+        "profile_id": "hkquant-pm-20261208-v1",
+        "detail": "普通用户市价手续费 0.0500%；无 BNB 折扣"
+      },
+      {
+        "kind": "um_brackets",
+        "title": "USDT 永续标准保证金档位",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/futures/v1/friendly/future/common/brackets",
+        "captured_ms": 1796657729692,
+        "effective_ms": 1796657729692,
+        "valid_until_ms": null,
+        "version": "c3679aebab76cff7734f3278dcb0c9f750424f113e16362630eca2a306168478",
+        "method": "anonymous_get",
+        "entries": 939,
+        "profile_id": "hkquant-pm-20261208-v1"
+      },
+      {
+        "kind": "pm_collateral",
+        "title": "普通 PM 抵押资产与折扣表",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/margin/v1/public/margin/portfolio/retail-tiered-collateral-rate",
+        "captured_ms": 1796659726370,
+        "effective_ms": 1796659726370,
+        "valid_until_ms": null,
+        "version": "cd9a00cc8d3d9d0f027e7de4154c035ff3274309c114f014a2afb9f5086f9311",
+        "method": "anonymous_get",
+        "entries": 526,
+        "profile_id": "hkquant-pm-20261208-v1"
+      },
+      {
+        "kind": "pm_identities",
+        "title": "抵押资产链与合约身份",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list",
+        "captured_ms": 1796659876948,
+        "effective_ms": 1796659876948,
+        "valid_until_ms": null,
+        "version": "8935d8f7081a88860bdf1838dcd84bcdd081c69887dcb11b01ca5f1fabbdc26b",
+        "method": "anonymous_get",
+        "entries": 688,
+        "profile_id": "hkquant-pm-20261208-v1"
+      },
+      {
+        "kind": "pm_indices",
+        "title": "PM 资产美元指数价格",
+        "status": "live",
+        "source": "https://www.binance.com/bapi/futures/v1/public/future/common/portfolio-asset-price",
+        "detail": "执行与风险检查时读取公开美元指数；价格不冻结"
+      },
+      {
+        "kind": "pm_interest",
+        "title": "USDT 负余额历史日利率",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/margin/v1/friendly/margin/vip/spec/list-all",
+        "captured_ms": 1796659936063,
+        "effective_ms": 1796659936063,
+        "valid_until_ms": null,
+        "version": "03da1fbe54025a3bc64fa825d50abe33c79a3b2be3e317e3a06d92a6fcc33432",
+        "method": "anonymous_get",
+        "entries": 1,
+        "profile_id": "hkquant-pm-20261208-v1",
+        "detail": "固定日利率 0.00960000%；免息 1000.00000000 USDT"
+      },
+      {
+        "kind": "pm_negative_limit",
+        "title": "USDT 最大负余额",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/margin/v1/friendly/margin/portfolio/negative-balance-interest-threshold",
+        "captured_ms": 1796659726771,
+        "effective_ms": 1796659726771,
+        "valid_until_ms": null,
+        "version": "58d36d3abbcdd59884abce6a81f8e46eddb68aba3936540e52d455301a8b030c",
+        "method": "anonymous_get",
+        "entries": 1,
+        "profile_id": "hkquant-pm-20261208-v1",
+        "detail": "最大负余额 5000000.00000000 USDT"
+      }
+    ],
+    "course_profile": {
+      "id": "hkquant-pm-20261208-v1",
+      "version": "2a2d806a703a1b21fe74e21e8064ec00941ad2d3decb16164c7f48e2d405da04",
+      "effective_ms": 1796660327837,
+      "mode": "fixed_shared_rules",
+      "policy": {
+        "model": "fixed-course-pm-linear-v1",
+        "vip_level": 0,
+        "interest_free_usdt": "1000.00000000",
+        "auto_exchange_interval_ms": 600000,
+        "auto_exchange_target_fraction": "0.9",
+        "asset_order": "descending_collateral_ratio_then_instrument_id",
+        "unlisted_collateral": "zero_until_new_course_snapshot",
+        "liquidation_execution": "ioc_visible_book_then_retry",
+        "insurance_model": "visible_book_keep_residual_debt",
+        "source": "https://www.binance.com/en/support/faq/detail/c1df531bb7c44ea2a10919a74fd84f5e",
+        "liquidation_source": "https://www.binance.com/en/support/faq/detail/d0c3558829fa41eabeeaf3c32dbe1dad",
+        "simulation_boundary": "Visible books only; residual debt is preserved and blocks new targets; no exchange insurance fund or ADL is invented."
+      }
+    }
+  },
+  "exchange_credentials_required": false,
+  "enables_trading": false,
+  "verification_scope": "anonymous inputs and empty-account risk; does not execute trades",
+  "rules_evidence_hash": "c6d13470cc7adc78b3374b08e56de8277b25835827c2847f3fd8f02bfd3fb508",
+  "empty_account": {
+    "model": "ordinary-pm-linear-v1",
+    "rules_version": "18e191a9aea93e9345fd954b87c94802fc5051121f3ee4b86df2dcbdbf2ef8ee",
+    "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+    "adjusted_equity_usd": "9996.12138789",
+    "initial_margin_usd": "0",
+    "maintenance_margin_usd": "0",
+    "negative_balance_usdt": "0",
+    "negative_balance_reserve_usd": "0",
+    "virtual_available_usd": "9996.12138789",
+    "uni_mmr": null,
+    "status": "normal",
+    "collateral_usd": {
+      "USDT": "9996.12138789"
+    },
+    "positions": {},
+    "open_order_loss_usd": "0"
+  },
+  "fee": {
+    "rate": "0.0005",
+    "charge": "quote",
+    "source": "https://www.binance.com/en/vip-institutional-services?tab=holder",
+    "version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+    "fetched_ms": 1796657103120,
+    "raw": {
+      "schema": 1,
+      "kind": "um_fees",
+      "source": "https://www.binance.com/en/vip-institutional-services?tab=holder",
+      "method": "public_page_observation",
+      "captured_ms": 1796657103120,
+      "effective_ms": 1796657103120,
+      "valid_until_ms": 1799280000000,
+      "raw": {
+        "table": "USD-M Futures, USDT Maker / Taker, no BNB discount",
+        "level": "Regular User",
+        "maker_percent": "0.0200%",
+        "taker_percent": "0.0500%",
+        "observed_on": "2026-12-07",
+        "capture_method": "Official page viewed with web tool; structured transcription, not archived HTML"
+      },
+      "raw_hash": "dcc15f1462df9f20a5d4575c7b0441031119640ce3c3a13e416614eb0789e0b8",
+      "values": {
+        "vip_level": 0,
+        "quote_asset": "USDT",
+        "bnb_discount": false,
+        "maker": "0.0002",
+        "taker": "0.0005",
+        "underlying_type": "COIN"
+      },
+      "version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5"
+    },
+    "account_tier": "regular_user_no_BNB_discount"
+  },
+  "book": {
+    "source_update_id": "12371778967560",
+    "requested_ms": 1796661365705,
+    "received_ms": 1796661365848
+  },
+  "interest": {
+    "rate": "0.00009600",
+    "free_threshold": "1000.00000000",
+    "vip_level": 0,
+    "effective_ms": 1796688000000,
+    "source": "https://www.binance.com/bapi/margin/v1/friendly/margin/vip/spec/list-all",
+    "version": "03da1fbe54025a3bc64fa825d50abe33c79a3b2be3e317e3a06d92a6fcc33432",
+    "raw": {
+      "schema": 1,
+      "kind": "pm_interest",
+      "source": "https://www.binance.com/bapi/margin/v1/friendly/margin/vip/spec/list-all",
+      "method": "anonymous_get",
+      "captured_ms": 1796659936063,
+      "effective_ms": 1796659936063,
+      "valid_until_ms": 1796746336063,
+      "raw": {
+        "code": "000000",
+        "message": null,
+        "messageDetail": null,
+        "data": [
+          {
+            "assetName": "USDT",
+            "specs": [
+              {
+                "vipLevel": "0",
+                "dailyInterestRate": "0.00009600",
+                "borrowLimit": "500000.00000000"
+              },
+              {
+                "vipLevel": "1",
+                "dailyInterestRate": "0.00009504",
+                "borrowLimit": "1000000.00000000"
+              },
+              {
+                "vipLevel": "2",
+                "dailyInterestRate": "0.00009408",
+                "borrowLimit": "5000000.00000000"
+              },
+              {
+                "vipLevel": "3",
+                "dailyInterestRate": "0.00009312",
+                "borrowLimit": "5000000.00000000"
+              },
+              {
+                "vipLevel": "4",
+                "dailyInterestRate": "0.00009216",
+                "borrowLimit": "10000000.00000000"
+              },
+              {
+                "vipLevel": "5",
+                "dailyInterestRate": "0.00009120",
+                "borrowLimit": "15000000.00000000"
+              },
+              {
+                "vipLevel": "6",
+                "dailyInterestRate": "0.00008976",
+                "borrowLimit": "17500000.00000000"
+              },
+              {
+                "vipLevel": "7",
+                "dailyInterestRate": "0.00008832",
+                "borrowLimit": "20000000.00000000"
+              },
+              {
+                "vipLevel": "8",
+                "dailyInterestRate": "0.00008736",
+                "borrowLimit": "30000000.00000000"
+              },
+              {
+                "vipLevel": "9",
+                "dailyInterestRate": "0.00008640",
+                "borrowLimit": "32500000.00000000"
+              }
+            ],
+            "custom": null
+          }
+        ],
+        "success": true
+      },
+      "raw_hash": "5125be945758c665277252f2ee1f24915e6ce20d788fcedd46bc0559b1ba2673",
+      "values": [
+        {
+          "asset": "USDT",
+          "vip_level": 0,
+          "daily_rate": "0.00009600",
+          "effective_ms": 1796601600000
+        }
+      ],
+      "version": "03da1fbe54025a3bc64fa825d50abe33c79a3b2be3e317e3a06d92a6fcc33432"
+    },
+    "profile_id": "hkquant-pm-20261208-v1",
+    "profile_effective_ms": 1796660327837,
+    "rate_mode": "fixed_course_snapshot_not_historical_exchange_rate"
+  },
+  "universe": {
+    "alpha": 291,
+    "um": 522
+  },
+  "status": "inputs_readable_not_release_approval"
+}

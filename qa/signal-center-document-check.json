@@ -1,0 +1,45 @@
+{
+  "documents": [
+    "README.md",
+    "docs/07-data-center.md",
+    "docs/08-signal-center.md",
+    "docs/09-simulated-execution.md"
+  ],
+  "local_links_checked": 35,
+  "anchors_checked": 14,
+  "json_examples_parsed": 4,
+  "request_examples": [
+    {
+      "signal_id": "alpha-s001-20261206-1001",
+      "status": "target",
+      "gross_weight": "0.50",
+      "net_weight": "0.50"
+    },
+    {
+      "signal_id": "perp-s001-20261206-1001",
+      "status": "target",
+      "gross_weight": "0.70",
+      "net_weight": "0.10"
+    },
+    {
+      "signal_id": "alpha-s001-20261206-1101-skipped",
+      "status": "not_generated",
+      "gross_weight": "0",
+      "net_weight": "0"
+    }
+  ],
+  "position_example": {
+    "target_btc": "-0.03",
+    "delta_btc": "-0.04"
+  },
+  "errors": [],
+  "sha256": {
+    "README.md": "28951229611e9563973e5f5ca886ba900ffd40ef2d703eebb99e59a05830bf17",
+    "docs/07-data-center.md": "a126dd2337f94b6bc7b61d287f295544e4909cbedc55eb630cac2b3f2c2a8eb5",
+    "docs/08-signal-center.md": "785f7fe4180a01562ae64526b7f41d61a54b7fae6891c639b270ec119f1d472f",
+    "docs/09-simulated-execution.md": "5a2d7d7f746bd01e6eae9ab7f88f2a9de813cea5e3898349d5e55f0cf6e962b6"
+  },
+  "evidence_scope": "Documentation checks only: local links, explicit anchors, JSON example syntax, example weights and arithmetic. No live API calls, running backend, concurrency, queue recovery or browser rendering tests.",
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

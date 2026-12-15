@@ -1,0 +1,43 @@
+{
+  "checked_at": "2026-12-07T07:39:02.200538+00:00",
+  "status": "deployed_and_verified",
+  "server": "43.246.198.211",
+  "inspection": {
+    "python": "3.10.12",
+    "docker_installed": false,
+    "nginx_present": true,
+    "memory_mb": 3909,
+    "available_memory_mb": 2222,
+    "disk_available": "44G",
+    "occupied_tcp_ports": [
+      22,
+      80,
+      888,
+      8765,
+      37785,
+      53,
+      25741,
+      3306
+    ]
+  },
+  "archive_manifest": "deployment/latest.json",
+  "remote_archive_uploaded": true,
+  "server_packages_installed": true,
+  "application_started": true,
+  "credentials_imported": false,
+  "blocker": null,
+  "local_change": "Dockerfile and .dockerignore now include config/alpha-fees.json",
+  "server_python": "3.12.16",
+  "service": "hkquant-paper-debug.service",
+  "service_active": true,
+  "service_enabled": true,
+  "listen": "127.0.0.1:18080",
+  "local_student_url": "http://127.0.0.1:18080/student",
+  "local_teacher_url": "http://127.0.0.1:18080/teacher",
+  "database": "isolated SQLite debug",
+  "test_count": 77,
+  "production_student_accounts_imported": false,
+  "verified_evidence_references": 20329,
+  "display_patch_sha256": "cceeedadf76771b799ad11f7b4a25569c67c8540dc25ca13508a60b7aa329739",
+  "ui_signal": "DEV001-a070e5b2-b351-4e2b-8bd4-13a3a9c37e56"
+}

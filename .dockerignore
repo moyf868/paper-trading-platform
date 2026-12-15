@@ -1,0 +1,13 @@
+**
+!paper/
+!paper/**
+!web/
+!web/**
+!config/
+!config/**
+!assets/
+!assets/theme.js
+!pyproject.toml
+!requirements.lock
+**/__pycache__/
+**/*.pyc

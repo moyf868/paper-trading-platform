@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-06",
+  "status": "passed_static_checks",
+  "implementation_status": "documents and synthetic visual prototype; no backend",
+  "links": 763,
+  "anchors": 279,
+  "json_blocks": 2,
+  "errors": [],
+  "prototype_state_checks": {
+    "combinations": 72,
+    "roles": 2,
+    "filters": 3,
+    "scenarios": 4,
+    "modules": 3,
+    "outage_operations_disabled": true,
+    "unified_equity_unchanged_by_product_filter": true,
+    "feedback_200_409_429": true,
+    "method": "VM-generated HTML and local state; not real API or browser UI"
+  },
+  "decimal_examples": {
+    "orders": [
+      {
+        "market": "alpha",
+        "notional": "5011.00",
+        "fee": "2.505500",
+        "slippage_bps": "22.0000",
+        "unrealized": "89.000"
+      },
+      {
+        "market": "perp",
+        "notional": "1999.800",
+        "fee": "0.9999000",
+        "slippage_bps": "1.0000",
+        "unrealized": "19.800"
+      }
+    ],
+    "shared_cash": "4985.6926000",
+    "equity": "10105.4926000",
+    "net_pnl": "105.4926",
+    "depth_failure": "1000 requested > 900 observed; expected no fill; engine not implemented"
+  },
+  "execution_evidence": {
+    "files": 2,
+    "orders": 2,
+    "arrival_snapshots": 0,
+    "sha256_verified": true,
+    "scope": "single-side prefixes, not full HTTP responses"
+  },
+  "credentials": {
+    "website_rows": 53,
+    "accepted_students": 45,
+    "csv_rows": 45,
+    "unique_keys": true,
+    "hashes_verified": true,
+    "activation": "not_activated",
+    "emails_sent": 0,
+    "public_content_scan": "no student emails or keys in docs/assets"
+  },
+  "website_observation": {
+    "source": "https://hkquant.vercel.app/hub/admin",
+    "list_pages_read": 3,
+    "email_capability": "Admissions shows common body/Bcc preparation and Outlook final send; no per-recipient key merge observed",
+    "changes": 0
+  },
+  "browser_visual_check": {
+    "status": "not_run_policy_block",
+    "reason": "file protocol denied by browser URL policy; no workaround attempted"
+  },
+  "not_tested": [
+    "Real Binance private API responses",
+    "Actual Portfolio Margin engine/interest/liquidation",
+    "Backend 10-second concurrency limiter",
+    "Real permissions and credential activation",
+    "Storage, crash recovery and deployment",
+    "Rendered desktop/mobile layout"
+  ],
+  "file_sha256": {
+    "assets/architecture.svg": "68613a2f31a0a877ee645cb7424b58efd66cb38c32d3c091ab73a302cf79f67e",
+    "assets/demo-data.js": "8fb3b2ff689ee1b0796d500b80d660ca9b45f9515b9793ffd3b7b43902912966",
+    "assets/design.css": "3dc6397ec6d72ce79e7aee75e33122a65cc4d14372229000e5121ac72f52fc12",
+    "assets/execution-flow.svg": "c7c4d502b0dcaaf43b9c17ac3c924428fcabe20af0652a061b31d67c392f89e1",
+    "assets/unified-design.js": "7aee14d1fe11df3d4d3e01ed1a5359eb17d19e0dcf4791c8d531672abebdfdc3",
+    "docs/01-signal-protocol.md": "87a4dfe25860e79f11eef176023271357446c9dab1ba22de084f9bb979af00ed",
+    "docs/02-execution-and-pnl.md": "3bbeec9b058a287fb03c86c015fc2e21f37113b03a93c9eb3897f165f849c2c6",
+    "docs/03-delivery-plan.md": "753ed47f7a3a1b114c4554a4b6658f5e3e23e027e1924c4eb599e7b06c25a064",
+    "docs/04-course-alignment.md": "9389e9e37fdec6039da2dc28056a296d47c1980d60d72aeffa2323427631c01e",
+    "docs/05-visual-design.html": "83e7155b326b130b3a2c6d2f1b5be5a3c65d11d0ab7524358565030c3e2bf3c6",
+    "docs/05-visual-design.md": "0671ee28b23ec48506a25c9a94e44dbefad1d96d8716ef15b0e93e61cff7d235",
+    "docs/06-modules-and-permissions.md": "85420acfe2e9549fe14b7cc1041671fc20b1ae29f873eed50a1d9d36121622a2",
+    "docs/07-data-center.md": "4a24f9a3cbca19d1d9fd3fd0358df4ee0117cc8f64030972877a096f4246ef07",
+    "docs/08-signal-center.md": "55687dba65cb0a54ad9642c163eb6b892a2dfb47c823d15864acc478901519ef",
+    "docs/09-simulated-execution.md": "9030b8dee314ab21b2a2ad48f0cf50b4e627408d6dd026bd4c5a065dab8db5da",
+    "docs/10-review-and-decisions.md": "1307d8467d02c9d674072baae850bb117d1c8ff99c7437b3bfbdc58c86d69ad7",
+    "docs/11-reliability-and-recovery.md": "f823dce0baaf8fa7b5d1b85227fb31d188645662ee98dd44c41f6acbd03b11b3",
+    "docs/12-portfolio-margin.md": "02217c380652769c21a64b579aaab11b4e9202873426b34927f3e3feba6b0c57",
+    "docs/archive/01-signal-protocol.md": "c30666a8dc097b144e7265c45f0e5cc2aea43530f537d23cf225ffc97a0477b9",
+    "docs/archive/02-execution-and-pnl.md": "ace17b7e8dd271eb932cec411c82faf109a18a4a7cefd353f11aaf8c4d6ac4f7",
+    "docs/student-design.html": "52bb1ce1e821dabcd1c526f5a835421a4c0d2e4b1ccea4b98888e4f8bd2a58ef",
+    "docs/teacher-design.html": "60f79b02994e9d999532fb929ade4865ca6ad0b855ad2119577c395127198a7b",
+    "README.md": "023d4ff362df8790860a9179b94765c826c408a8512a3c483a00b394db50f025"
+  },
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

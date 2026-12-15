@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-07",
+  "tests": 45,
+  "failures": 0,
+  "errors": 0,
+  "new_data_center_tests": 7,
+  "local_links_checked": 158,
+  "broken_links": [],
+  "actual_browser_checks": [
+    "Student data center navigation",
+    "Alpha and perpetual instrument selection",
+    "Perpetual mark candles have no volume",
+    "72h window has 24 saved bars and 48 missing hours",
+    "Click candle updates OHLC readout",
+    "Own execution book opens with side-only depth and actual fill table",
+    "Teacher portal (admin session) sees shared data and class books",
+    "Teacher filters DEV002 empty then DEV001 stored records",
+    "Final teacher book panel shows Decimal cumulative execution and original quantities"
+  ],
+  "browser_viewport_observed": "approximately 790 x 664; full mobile and wide-screen matrix not performed",
+  "screenshots": [
+    "data-center-kline.png",
+    "data-center-order-book.png"
+  ],
+  "scope_limits": [
+    "Synthetic candles explicitly labeled, not verified live Binance data",
+    "Cross-student and cross-course denial verified in API tests",
+    "Production large-history indexing and capacity not verified",
+    "No real student credentials activated or used"
+  ],
+  "source_sha256": {
+    "paper\\data_center.py": "8c4bcd092df3574b5482bdc1e82c8acd5c7a682d595ac25a59a6c9a9a688477b",
+    "paper\\api.py": "104851ada1b5d2197bb8e41d81eff1b8c9cf4e4c2592a9e2644938a57e3d931b",
+    "web\\data-center.js": "4dd1fd7393b4fadda4bea376fd996a5f75486287fb484ce4b43c8a879dba8c89",
+    "web\\portal.js": "e0120d34fef955fe048804075e7f9e71191899f7105d0be02284f74400d1d316",
+    "web\\portal.html": "5df9a05a5f9240d07745b933565b552ddf53938832d00c1546f4040e735c3edb",
+    "web\\portal.css": "ee2d607ce0c7585f447314adfac46a3acc0b5de8b3bd9514f6600bf929ea0842"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "checked_at": "2026-12-06T09:58:51.820346+00:00",
+  "status": "development_checks_passed_not_production_ready",
+  "backend_tests": 38,
+  "failures": 0,
+  "errors": 0,
+  "database_tested": "SQLite WAL with BEGIN IMMEDIATE and append-only triggers",
+  "coverage": [
+    "Decimal spot and perpetual accounting",
+    "received-asset Alpha fees",
+    "single-sided evidence and full-depth failure",
+    "canonical deduplication and exact ten-second boundary",
+    "50-account simultaneous admission",
+    "two workers and stale worker fencing",
+    "restart discards uncompleted targets",
+    "outage during quote collection produces no fills",
+    "file persistence failure trips service",
+    "late funding and revision conflict",
+    "strict hour-boundary equity",
+    "session CSRF role isolation and key revocation",
+    "all-USDT universe filtering and signed read-only commission adapter"
+  ],
+  "shared_visual_demo_checks": 27,
+  "local_markdown_links_checked": 148,
+  "broken_links": [],
+  "http_integration": {
+    "checked_at": "2026-12-06T09:58:02.805Z",
+    "service": "http://127.0.0.1:8000",
+    "mode": "sandbox",
+    "http_checks": [
+      {
+        "route": "/student",
+        "status": 200
+      },
+      {
+        "route": "/teacher",
+        "status": 200
+      },
+      {
+        "route": "/web/portal.js",
+        "status": 200
+      },
+      {
+        "route": "/web/portal.css",
+        "status": 200
+      },
+      {
+        "route": "/web/theme.js",
+        "status": 200
+      },
+      {
+        "route": "/openapi.json",
+        "status": 200
+      }
+    ],
+    "same_browser_separate_role_sessions": true,
+    "real_http_web_submit_teacher_sync": true,
+    "completed_orders": 2,
+    "evidence_verified": true,
+    "private_files_denied": true,
+    "browser_layout_tested": false,
+    "real_student_credentials_used": false
+  },
+  "not_verified": [
+    "Live Binance API connectivity: TLS EOF on both public exchangeInfo requests",
+    "Private ordinary PM API samples and official Alpha per-network fee coverage",
+    "Complete PM debt/interest/repayment/liquidation implementation",
+    "PostgreSQL and Docker: local daemon unavailable",
+    "Full-universe continuous collection and execution throughput",
+    "Browser-rendered layout and pointer/keyboard interaction",
+    "Joint database and evidence restore on an empty server"
+  ],
+  "real_student_credentials": "not imported, activated or emailed",
+  "source_sha256": {
+    "paper\\__init__.py": "a928784b964d1af4d5489b2ca27ceb83110b8e80dee54b0b851f875e563164b2",
+    "paper\\api.py": "b67729a5f2ce32dc6aff09e92abc15afa078e0592294837d5651dc93d068924d",
+    "paper\\cli.py": "211523dbb052affec3728df472924237dc5d52e00deb9cc1ff759c0c07551a55",
+    "paper\\collector.py": "e2f6911fe0fc96857681b49d311cf99c6c3fb70958dd28aa58e7d065bfd90178",
+    "paper\\common.py": "89a7a88b62be769dd7920c741c0469940a787c8839569573dfb9ccc92eddf778",
+    "paper\\domain.py": "da5f0cc85ca995b88b230f1d6d19cf6b516fe7a62b57ee478c80091a698028e6",
+    "paper\\market.py": "43ed714f2840469b3a7f2f9a57febd45020995a26990140042e5f8a1ed61bfad",
+    "paper\\protocol.py": "3a73a20574e24de20825421b03b3a4d92520970e158997656de5f6f9b3badcdb",
+    "paper\\service.py": "c3428f9de5750fe3aa029640eef88946e159d71a4cd4dda523c096072d25635e",
+    "paper\\storage.py": "dcaf1e1b591c42d033a65e4c4442a1391034f08af9f63e9d9280641d4ffd1ec0",
+    "web\\portal.css": "1768e0e33b16e23e11a5a5f84169fc04026264964a3197bfc66d26ed33b5f44e",
+    "web\\portal.html": "315db6a7d199efc862ef3b2dfb1b19d4adbc0329bd255e51611575ba2bba9748",
+    "web\\portal.js": "1d4a702d2f8f552756b7c657dfc25314add71dcfe6aafbba34cff822d1606f7d"
+  }
+}

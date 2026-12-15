@@ -1,0 +1,43 @@
+{
+  "documents": [
+    "docs/07-data-center.md",
+    "docs/08-signal-center.md",
+    "docs/09-simulated-execution.md"
+  ],
+  "local_links_checked": 74,
+  "broken_links": [],
+  "spot_partial_example": {
+    "filled": "400",
+    "remaining": "100",
+    "cost": "4006.00",
+    "vwap": "10.015",
+    "slippage_bps": "15.0000",
+    "fee": "2.003000",
+    "cash": "5991.997000",
+    "equity_at_10": "9991.997000"
+  },
+  "spot_full_comparison": {
+    "filled": "500",
+    "remaining": "0",
+    "cost": "5011.00",
+    "vwap": "10.022",
+    "slippage_bps": "22.0000",
+    "fee": "2.505500",
+    "cash": "4986.494500",
+    "equity_at_10": "9986.494500"
+  },
+  "perpetual_example": {
+    "funding": "0.198000",
+    "open_equity": "10019.198000",
+    "closed_equity": "10018.208000"
+  },
+  "evidence_scope": "official API documentation reviewed; no live API, server deployment or browser tests",
+  "authoritative_api_sources": [
+    "https://developers.binance.com/en/docs/products/alpha/general-info",
+    "https://developers.binance.com/en/docs/catalog/advanced-trading-alpha-trading/api/rest-api/market-data",
+    "https://developers.binance.com/en/docs/products/alpha/websocket-market-data",
+    "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data"
+  ],
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

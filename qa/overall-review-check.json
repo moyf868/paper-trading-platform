@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-06",
+  "status": "passed_static_checks",
+  "scope": "Documentation and synthetic local visual prototype only; no backend implemented.",
+  "documents_reviewed": [
+    "README.md",
+    "docs/01",
+    "docs/02",
+    "docs/03",
+    "docs/04",
+    "docs/05",
+    "docs/06",
+    "docs/07",
+    "docs/08",
+    "docs/09",
+    "docs/10",
+    "docs/11"
+  ],
+  "historical_archives": "docs/archive/01 and 02 preserved and marked non-normative",
+  "link_checks": {
+    "local_references_including_generated_html": 555,
+    "fragment_references": 230,
+    "external_url_availability_checked": false,
+    "errors": []
+  },
+  "json_code_blocks_parsed": 6,
+  "svg_xml_parsed": 2,
+  "javascript_syntax": "passed for design.js and demo-data.js",
+  "prototype_state_checks": {
+    "render_combinations": 42,
+    "checks": [
+      "student: duplicate/conflict fixture feedback",
+      "student: own intake toggle",
+      "teacher: duplicate/conflict fixture feedback",
+      "teacher: research independent; pause epoch retained after resume; markets independent"
+    ],
+    "raw_json_and_sha256": 4,
+    "limitation": "VM-generated HTML and state checks only; no browser layout, event focus, or real authorization verified."
+  },
+  "decimal_recalculations": [
+    {
+      "market": "alpha",
+      "cash": "5991.997",
+      "equity": "10071.997",
+      "net_pnl": "71.997",
+      "slippage_bps": "15.0000"
+    },
+    {
+      "market": "perp",
+      "cash": "9999.1981000",
+      "equity": "10018.9981000",
+      "net_pnl": "18.9981",
+      "slippage_bps": "1.0000"
+    }
+  ],
+  "doc09_extra_funding_examples": "checked full close, partial close and later funding with Decimal",
+  "browser_review": {
+    "status": "blocked_by_computer_use_safety_check",
+    "reason": "Could not determine the current Windows browser URL with enough confidence to enforce policy. Computer Use stopped; no alternative UI automation attempted.",
+    "desktop_rendering_verified": false,
+    "responsive_rendering_verified": false
+  },
+  "not_tested": [
+    "Real Binance responses and server connectivity",
+    "Backend authentication or isolation",
+    "Actual concurrency, crash recovery or storage durability",
+    "Live monitoring/alerts",
+    "Browser layout, focus and pointer interactions",
+    "External source availability during this review"
+  ],
+  "pending_user_decisions": "docs/10-review-and-decisions.md: D1-D5; all suggested defaults remain unconfirmed",
+  "file_sha256": {
+    "assets/architecture.svg": "76ad714d5c908c6dcd4e24f9629ddb4963d31c0a10c6c58ef402d5621b6c6ca1",
+    "assets/demo-data.js": "48a4bbd8c0c6976885f036ef00717be8e3046eaeef3470c6e968a9e7051d9a97",
+    "assets/design.css": "3dc6397ec6d72ce79e7aee75e33122a65cc4d14372229000e5121ac72f52fc12",
+    "assets/design.js": "5ece4acc531023c01eb1e5fa8478857d00ecaecd3a11c758b40648a1f312b003",
+    "assets/execution-flow.svg": "3b83cab6ce27ef0492e7bfc983aa4ad9431395119430ec4f0361f2560a565e46",
+    "docs/01-signal-protocol.md": "c58af53092d794c3d8b9ef5ffedfff265aa3a9292ce3b0d960443fb2d44a4951",
+    "docs/02-execution-and-pnl.md": "77739a784c7e6d2ce54374169de095d1fe34fa1bfda355bfbe2c397605e1ccac",
+    "docs/03-delivery-plan.md": "1d1fe6815002192875f7c366e1deb29becb5e1ababe2e0b89810aca44c614c87",
+    "docs/04-course-alignment.md": "ffb919f030466c0c6856ecc583f0539258b2cb07a4616c7c92a408bcd08f6509",
+    "docs/05-visual-design.html": "83e7155b326b130b3a2c6d2f1b5be5a3c65d11d0ab7524358565030c3e2bf3c6",
+    "docs/05-visual-design.md": "cd635917815811c9faabda1925c2e47e4f2fa19d4a3145383348eade00d6eebf",
+    "docs/06-modules-and-permissions.md": "8828f1ddad0f5d2df2a27b265f801199b318f41418c1ea45f4fb399667a8fea6",
+    "docs/07-data-center.md": "df99a08c5fdc379f80d7f4960322f92b62d921b8cf5caabf794de9d08dd7d806",
+    "docs/08-signal-center.md": "bf44c444259471c84b725f8b641df913d47176e19d073f4a91daf02b3fa3e2f2",
+    "docs/09-simulated-execution.md": "406fcb7cc1b00e0e3353749afabf0ff3dad2a73d07bb0886cc633c986c33fec3",
+    "docs/10-review-and-decisions.md": "180ff2f33c65785b77437fa47d8d40b49e3393ab80e9123e53749520585df367",
+    "docs/11-reliability-and-recovery.md": "c7085214f8a184d04b4a8672b333a442cf6a62a0df6babb387e4e7cec59a8dcc",
+    "docs/archive/01-signal-protocol.md": "c30666a8dc097b144e7265c45f0e5cc2aea43530f537d23cf225ffc97a0477b9",
+    "docs/archive/02-execution-and-pnl.md": "ace17b7e8dd271eb932cec411c82faf109a18a4a7cefd353f11aaf8c4d6ac4f7",
+    "docs/student-design.html": "9ebef750447449829190cd62fa4a24fd42f19ce5cf809357f445d37e4a1724a0",
+    "docs/teacher-design.html": "3d3b898c12a3fb141b2ff1c14bd1fb065a3bbd77b255f76c443600772b335836",
+    "README.md": "e1ee016273d027fc02c8c1cd2191e45817dfdfbf79c687a988940331502e00b1"
+  },
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

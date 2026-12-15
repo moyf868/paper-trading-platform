@@ -1,0 +1,20 @@
+{
+  "files": "README, visual-design.md, visual-design.html",
+  "local_links_checked": 36,
+  "broken_links": [],
+  "duplicate_html_ids": [],
+  "missing_aria_controls": [],
+  "missing_dom_ids": [],
+  "javascript_syntax_ok": true,
+  "external_html_dependencies": [],
+  "financial_example": {
+    "fees": "3.000900",
+    "floating_pnl": "38.20",
+    "wallet": "9996.999100",
+    "equity": "10035.199100",
+    "maximum_drawdown_percent": "0.1499"
+  },
+  "browser_rendering": "NOT_RUN: local preview service blocked by approval policy; file URL blocked by browser policy",
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

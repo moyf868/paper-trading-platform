@@ -1,0 +1,56 @@
+{
+  "documents": [
+    "README.md",
+    "docs/07-data-center.md",
+    "docs/08-signal-center.md",
+    "docs/09-simulated-execution.md"
+  ],
+  "local_links_checked": 45,
+  "anchors_checked": 24,
+  "json_examples_parsed": 5,
+  "errors": [],
+  "spot_partial": {
+    "filled": "400",
+    "vwap": "10.015",
+    "fee": "2.003000",
+    "slippage_bps": "15.0000",
+    "cash": "5991.997000"
+  },
+  "spot_reduction": {
+    "raw_target": "199.83994000",
+    "target": "199",
+    "sold": "201",
+    "proceeds": "2006.98",
+    "fee": "1.003490",
+    "realized_price_pnl": "-6.035",
+    "cash": "7997.973510",
+    "equity": "9987.973510",
+    "net_pnl": "-12.026490"
+  },
+  "spot_hourly": {
+    "unrealized_price_pnl": "74.000",
+    "equity": "10071.997000",
+    "net_pnl": "71.997000"
+  },
+  "perp_partial_close": {
+    "first_funding": "0.198000",
+    "wallet": "10003.9505000",
+    "position": "-0.015",
+    "unrealized_price_pnl": "30.000",
+    "equity": "10033.9505000",
+    "next_funding": "0.1470000"
+  },
+  "boundary_fixtures": {
+    "hour_end_excludes_fills_at_or_after_cutoff": "400",
+    "funding_uses_position_before_same_timestamp_fill": "-0.02"
+  },
+  "sha256": {
+    "README.md": "b86758043065c3efc4fb69e827ea58cb0b880e772de5f0cf64a284b3e7232801",
+    "docs/07-data-center.md": "9afbf65d6d98ef5d0553964f34d483ec7850bfee7d6391b00a54d037d63ab90d",
+    "docs/08-signal-center.md": "a1ca37fb58a6cba95d83d654f9a956c9460a12874a8e256c79e9da791204cbd7",
+    "docs/09-simulated-execution.md": "2f9c8c40d01ff47d586ff5d2fd3152e571c3d4f862295fafabcd2d60ab5b82af"
+  },
+  "evidence_scope": "Documentation-only checks: local links, anchors, JSON, Decimal arithmetic and synthetic time-boundary fixtures. These are not tests of a running execution engine, actual funding ingestion, concurrency, API connectivity or rendered diagrams.",
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

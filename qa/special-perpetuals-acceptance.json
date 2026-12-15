@@ -1,0 +1,763 @@
+{
+  "checked_at": "2026-12-07T17:23:37.394Z",
+  "release": "20261207T172140Z",
+  "account_id": "DEV002",
+  "scope": "real Binance books; simulated orders over HTTPS web session and Bearer API; no exchange orders",
+  "synthetic": false,
+  "flows": [
+    {
+      "signal_id": "special-um-web-1796664218651",
+      "channel": "web",
+      "status": "completed",
+      "orders": [
+        {
+          "id": "974961e25d82d6eeea2589d120acee327cb76080b84fa8121eed213d2eae0f07",
+          "instrument_id": "BINANCE_UM:ALLUSDT:PERP",
+          "status": "completed",
+          "result": {
+            "average": "0.388320233463035019455252918287937743190661478599221789883268",
+            "failure": null,
+            "fee": {
+              "fee_amount": "0.04989915",
+              "fee_asset": "USDT",
+              "fee_usdt": "0.04989915",
+              "fee_version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+              "net_quantity_change": "257",
+              "price": "0.388320233463035019455252918287937743190661478599221789883268",
+              "quantity": "257",
+              "realized": "0"
+            },
+            "pm_risk": {
+              "after": {
+                "adjusted_equity_usd": "9995.47816696971220636749",
+                "collateral_usd": {
+                  "USDT": "9995.47816696971220636749"
+                },
+                "initial_margin_usd": "1.32994963599042278133333333333333333333333333333333333333333",
+                "maintenance_margin_usd": "0.997462226992817086",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:ALLUSDT:PERP": {
+                    "initial_margin": "1.32994963599042278133333333333333333333333333333333333333333",
+                    "maintenance_margin": "0.997462226992817086",
+                    "mark": "0.38824382",
+                    "max_leverage": "75"
+                  }
+                },
+                "rules_version": "af38ee7f4e7a119de8c0b28b521b1cf159a1216c7f0376971b9338beab1458e9",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "10020.9089592338934090017391327662038053708616517269396682129",
+                "virtual_available_usd": "9994.14821733372178358615666666666666666666666666666666666667"
+              },
+              "before": {
+                "adjusted_equity_usd": "9995.547674820924572004",
+                "collateral_usd": {
+                  "USDT": "9995.547674820924572004"
+                },
+                "initial_margin_usd": "0",
+                "maintenance_margin_usd": "0",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {},
+                "rules_version": "af38ee7f4e7a119de8c0b28b521b1cf159a1216c7f0376971b9338beab1458e9",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": null,
+                "virtual_available_usd": "9995.547674820924572004"
+              }
+            },
+            "quantity": "257",
+            "requested_quantity": "257",
+            "risk_model": "ordinary-pm-linear-v1",
+            "rounding_residual": "0",
+            "slippage_bps": "3.0972040967289916345419445630536628197186656162233354783",
+            "system_action": null,
+            "target_quantity": "257",
+            "trial_reference": "0.3882",
+            "unrounded_difference": "257"
+          },
+          "execution_snapshot_id": "0080ba848278dfebd68888b81fcc2383139ff3942df8d78bb34271333180d0c9"
+        },
+        {
+          "id": "139810cf986f310eeebad64ab9d54a0448822d61601cabe0a90ccf0935f5b4aa",
+          "instrument_id": "BINANCE_UM:BTCDOMUSDT:PERP",
+          "status": "completed",
+          "result": {
+            "average": "5334",
+            "failure": null,
+            "fee": {
+              "fee_amount": "0.048006",
+              "fee_asset": "USDT",
+              "fee_usdt": "0.048006",
+              "fee_version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+              "net_quantity_change": "0.018",
+              "price": "5334",
+              "quantity": "0.018",
+              "realized": "0"
+            },
+            "pm_risk": {
+              "after": {
+                "adjusted_equity_usd": "9995.42118520167954430149",
+                "collateral_usd": {
+                  "USDT": "9995.42118520167954430149"
+                },
+                "initial_margin_usd": "6.12853905922392278133333333333333333333333333333333333333333",
+                "maintenance_margin_usd": "1.957180111639517086",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:ALLUSDT:PERP": {
+                    "initial_margin": "1.32994963599042278133333333333333333333333333333333333333333",
+                    "maintenance_margin": "0.997462226992817086",
+                    "mark": "0.38824382",
+                    "max_leverage": "75"
+                  },
+                  "BINANCE_UM:BTCDOMUSDT:PERP": {
+                    "initial_margin": "4.7985894232335",
+                    "maintenance_margin": "0.9597178846467",
+                    "mark": "5333.5",
+                    "max_leverage": "20"
+                  }
+                },
+                "rules_version": "af38ee7f4e7a119de8c0b28b521b1cf159a1216c7f0376971b9338beab1458e9",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "5107.05229720967276942676541407110441047582457811454471312937",
+                "virtual_available_usd": "9989.29264614245562152015666666666666666666666666666666666667"
+              },
+              "before": {
+                "adjusted_equity_usd": "9995.47816696971220636749",
+                "collateral_usd": {
+                  "USDT": "9995.47816696971220636749"
+                },
+                "initial_margin_usd": "1.32994963599042278133333333333333333333333333333333333333333",
+                "maintenance_margin_usd": "0.997462226992817086",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:ALLUSDT:PERP": {
+                    "initial_margin": "1.32994963599042278133333333333333333333333333333333333333333",
+                    "maintenance_margin": "0.997462226992817086",
+                    "mark": "0.38824382",
+                    "max_leverage": "75"
+                  }
+                },
+                "rules_version": "af38ee7f4e7a119de8c0b28b521b1cf159a1216c7f0376971b9338beab1458e9",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "10020.9089592338934090017391327662038053708616517269396682129",
+                "virtual_available_usd": "9994.14821733372178358615666666666666666666666666666666666667"
+              }
+            },
+            "quantity": "0.018",
+            "requested_quantity": "0.018",
+            "risk_model": "ordinary-pm-linear-v1",
+            "rounding_residual": "0",
+            "slippage_bps": "0.0937391614094620309526710974043626205719963629205373129",
+            "system_action": null,
+            "target_quantity": "0.018",
+            "trial_reference": "5333.95",
+            "unrounded_difference": "0.018"
+          },
+          "execution_snapshot_id": "b30134ea86a06e46f5e40d86fce78b67032bf17cd7986d82d092bd68c95ce316"
+        },
+        {
+          "id": "dbd1041f6770bb7ac1634dd4b63574e84fb3852303fa198d0c5312580258e1b2",
+          "instrument_id": "BINANCE_UM:PREDICTUSDT:PERP",
+          "status": "completed",
+          "result": {
+            "average": "0.958508653846153846153846153846153846153846153846153846153846",
+            "failure": null,
+            "fee": {
+              "fee_amount": "0.04984245",
+              "fee_asset": "USDT",
+              "fee_usdt": "0.04984245",
+              "fee_version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+              "net_quantity_change": "104",
+              "price": "0.958508653846153846153846153846153846153846153846153846153846",
+              "quantity": "104",
+              "realized": "0"
+            },
+            "pm_risk": {
+              "after": {
+                "adjusted_equity_usd": "9995.58648445680647324154",
+                "collateral_usd": {
+                  "USDT": "9995.58648445680647324154"
+                },
+                "initial_margin_usd": "26.1020657541414587813333333333333333333333333333333333333333",
+                "maintenance_margin_usd": "11.943943459098285086",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:ALLUSDT:PERP": {
+                    "initial_margin": "1.32994963599042278133333333333333333333333333333333333333333",
+                    "maintenance_margin": "0.997462226992817086",
+                    "mark": "0.38824382",
+                    "max_leverage": "75"
+                  },
+                  "BINANCE_UM:BTCDOMUSDT:PERP": {
+                    "initial_margin": "4.7985894232335",
+                    "maintenance_margin": "0.9597178846467",
+                    "mark": "5333.5",
+                    "max_leverage": "20"
+                  },
+                  "BINANCE_UM:PREDICTUSDT:PERP": {
+                    "initial_margin": "19.973526694917536",
+                    "maintenance_margin": "9.986763347458768",
+                    "mark": "0.960578",
+                    "max_leverage": "5"
+                  }
+                },
+                "rules_version": "af38ee7f4e7a119de8c0b28b521b1cf159a1216c7f0376971b9338beab1458e9",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "836.87489970849452191403322022232543124964836673124117330151",
+                "virtual_available_usd": "9969.48441870266501446020666666666666666666666666666666666667"
+              },
+              "before": {
+                "adjusted_equity_usd": "9995.42118520167954430149",
+                "collateral_usd": {
+                  "USDT": "9995.42118520167954430149"
+                },
+                "initial_margin_usd": "6.12853905922392278133333333333333333333333333333333333333333",
+                "maintenance_margin_usd": "1.957180111639517086",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:ALLUSDT:PERP": {
+                    "initial_margin": "1.32994963599042278133333333333333333333333333333333333333333",
+                    "maintenance_margin": "0.997462226992817086",
+                    "mark": "0.38824382",
+                    "max_leverage": "75"
+                  },
+                  "BINANCE_UM:BTCDOMUSDT:PERP": {
+                    "initial_margin": "4.7985894232335",
+                    "maintenance_margin": "0.9597178846467",
+                    "mark": "5333.5",
+                    "max_leverage": "20"
+                  }
+                },
+                "rules_version": "af38ee7f4e7a119de8c0b28b521b1cf159a1216c7f0376971b9338beab1458e9",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "5107.05229720967276942676541407110441047582457811454471312937",
+                "virtual_available_usd": "9989.29264614245562152015666666666666666666666666666666666667"
+              }
+            },
+            "quantity": "104",
+            "requested_quantity": "104",
+            "risk_model": "ordinary-pm-linear-v1",
+            "rounding_residual": "0",
+            "slippage_bps": "3.2211839506767496748711526419729300130051538943210827995",
+            "system_action": null,
+            "target_quantity": "104",
+            "trial_reference": "0.9582",
+            "unrounded_difference": "104"
+          },
+          "execution_snapshot_id": "8297832abbe6b336d8acda9f8502613483eadff174b501cba19de498aefc9447"
+        }
+      ],
+      "proofs": [
+        {
+          "instrument_id": "BINANCE_UM:ALLUSDT:PERP",
+          "evidence_hash": "0080ba848278dfebd68888b81fcc2383139ff3942df8d78bb34271333180d0c9",
+          "source_update_id": "12372202306010",
+          "fee_rate": "0.0005",
+          "underlying_type": "INDEX",
+          "profile_id": "hkquant-pm-20261208-v2",
+          "single_saved_book": true,
+          "teacher_book_matches": true,
+          "other_student_denied": true
+        },
+        {
+          "instrument_id": "BINANCE_UM:BTCDOMUSDT:PERP",
+          "evidence_hash": "b30134ea86a06e46f5e40d86fce78b67032bf17cd7986d82d092bd68c95ce316",
+          "source_update_id": "12372202431435",
+          "fee_rate": "0.0005",
+          "underlying_type": "INDEX",
+          "profile_id": "hkquant-pm-20261208-v2",
+          "single_saved_book": true,
+          "teacher_book_matches": true,
+          "other_student_denied": true
+        },
+        {
+          "instrument_id": "BINANCE_UM:PREDICTUSDT:PERP",
+          "evidence_hash": "8297832abbe6b336d8acda9f8502613483eadff174b501cba19de498aefc9447",
+          "source_update_id": "12372202425507",
+          "fee_rate": "0.0005",
+          "underlying_type": "PREMARKET",
+          "profile_id": "hkquant-pm-20261208-v2",
+          "single_saved_book": true,
+          "teacher_book_matches": true,
+          "other_student_denied": true
+        }
+      ],
+      "state": {
+        "cash": "9999.6506164",
+        "fees": "0.6213836",
+        "funding": "0",
+        "initial_cash": "10000",
+        "positions": {
+          "BINANCE_UM:ALLUSDT:PERP": {
+            "average": "0.388320233463035019455252918287937743190661478599221789883268",
+            "quantity": "257"
+          },
+          "BINANCE_UM:BTCDOMUSDT:PERP": {
+            "average": "5334",
+            "quantity": "0.018"
+          },
+          "BINANCE_UM:BTCUSDT:PERP": {
+            "average": null,
+            "quantity": "0"
+          },
+          "BINANCE_UM:PREDICTUSDT:PERP": {
+            "average": "0.958508653846153846153846153846153846153846153846153846153846",
+            "quantity": "104"
+          }
+        },
+        "realized": "0.272"
+      },
+      "teacher_state_matches": true,
+      "teacher_history_matches": true,
+      "idempotent_retry": true
+    },
+    {
+      "signal_id": "special-um-api-1796664230357",
+      "channel": "api",
+      "status": "completed",
+      "orders": [
+        {
+          "id": "b27a70567e678308d974aa2c3f75c73df2399090791fd058935677584dcdb8db",
+          "instrument_id": "BINANCE_UM:ALLUSDT:PERP",
+          "status": "completed",
+          "result": {
+            "average": "0.3881",
+            "failure": null,
+            "fee": {
+              "fee_amount": "0.04987085",
+              "fee_asset": "USDT",
+              "fee_usdt": "0.04987085",
+              "fee_version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+              "net_quantity_change": "-257",
+              "price": "0.3881",
+              "quantity": "-257",
+              "realized": "-0.056599999999999999999999999999999999999999999999999999999876"
+            },
+            "pm_risk": {
+              "after": {
+                "adjusted_equity_usd": "9995.486188833539421885",
+                "collateral_usd": {
+                  "USDT": "9995.486188833539421885"
+                },
+                "initial_margin_usd": "24.7723391953352",
+                "maintenance_margin_usd": "10.9465145188696",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:BTCDOMUSDT:PERP": {
+                    "initial_margin": "4.79885026266",
+                    "maintenance_margin": "0.959770052532",
+                    "mark": "5333.8",
+                    "max_leverage": "20"
+                  },
+                  "BINANCE_UM:PREDICTUSDT:PERP": {
+                    "initial_margin": "19.9734889326752",
+                    "maintenance_margin": "9.9867444663376",
+                    "mark": "0.960578",
+                    "max_leverage": "5"
+                  }
+                },
+                "rules_version": "504aad6864c380b46294992aef9610c5f48e62966a9836e79a9140a21bbd3d27",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "913.120443187950091977282535406632811740303408503699584273934",
+                "virtual_available_usd": "9970.713849638204221885"
+              },
+              "before": {
+                "adjusted_equity_usd": "9995.571075654161246601",
+                "collateral_usd": {
+                  "USDT": "9995.571075654161246601"
+                },
+                "initial_margin_usd": "26.1022608650954772",
+                "maintenance_margin_usd": "11.9439557711898079",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:ALLUSDT:PERP": {
+                    "initial_margin": "1.3299216697602772",
+                    "maintenance_margin": "0.9974412523202079",
+                    "mark": "0.38823639",
+                    "max_leverage": "75"
+                  },
+                  "BINANCE_UM:BTCDOMUSDT:PERP": {
+                    "initial_margin": "4.79885026266",
+                    "maintenance_margin": "0.959770052532",
+                    "mark": "5333.8",
+                    "max_leverage": "20"
+                  },
+                  "BINANCE_UM:PREDICTUSDT:PERP": {
+                    "initial_margin": "19.9734889326752",
+                    "maintenance_margin": "9.9867444663376",
+                    "mark": "0.960578",
+                    "max_leverage": "5"
+                  }
+                },
+                "rules_version": "504aad6864c380b46294992aef9610c5f48e62966a9836e79a9140a21bbd3d27",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "836.87274694742472585263543524702788842654494917221032624184",
+                "virtual_available_usd": "9969.468814789065769401"
+              }
+            },
+            "quantity": "-257",
+            "requested_quantity": "-257",
+            "risk_model": "ordinary-pm-linear-v1",
+            "rounding_residual": "0",
+            "slippage_bps": "2.57599175682637815558990211231324059763008758371973209686",
+            "system_action": null,
+            "target_quantity": "0",
+            "trial_reference": "0.3882",
+            "unrounded_difference": "-257"
+          },
+          "execution_snapshot_id": "50767ad3f78251aa480e72b3cb2fbb993c284e4566727bc28e1918490d5d61d8"
+        },
+        {
+          "id": "9ba2ff02906095ba99333924fb578fe8572d5733479ba1b652ee4991d0b3a635",
+          "instrument_id": "BINANCE_UM:BTCDOMUSDT:PERP",
+          "status": "completed",
+          "result": {
+            "average": "5333.9",
+            "failure": null,
+            "fee": {
+              "fee_amount": "0.0480051",
+              "fee_asset": "USDT",
+              "fee_usdt": "0.0480051",
+              "fee_version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+              "net_quantity_change": "-0.018",
+              "price": "5333.9",
+              "quantity": "-0.018",
+              "realized": "-0.0018"
+            },
+            "pm_risk": {
+              "after": {
+                "adjusted_equity_usd": "9995.440003461606215115",
+                "collateral_usd": {
+                  "USDT": "9995.440003461606215115"
+                },
+                "initial_margin_usd": "19.9734889326752",
+                "maintenance_margin_usd": "9.9867444663376",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:PREDICTUSDT:PERP": {
+                    "initial_margin": "19.9734889326752",
+                    "maintenance_margin": "9.9867444663376",
+                    "mark": "0.960578",
+                    "max_leverage": "5"
+                  }
+                },
+                "rules_version": "504aad6864c380b46294992aef9610c5f48e62966a9836e79a9140a21bbd3d27",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "1000.87070788216483681219496530694580202272445900761352499785",
+                "virtual_available_usd": "9975.466514528931015115"
+              },
+              "before": {
+                "adjusted_equity_usd": "9995.486188833539421885",
+                "collateral_usd": {
+                  "USDT": "9995.486188833539421885"
+                },
+                "initial_margin_usd": "24.7723391953352",
+                "maintenance_margin_usd": "10.9465145188696",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:BTCDOMUSDT:PERP": {
+                    "initial_margin": "4.79885026266",
+                    "maintenance_margin": "0.959770052532",
+                    "mark": "5333.8",
+                    "max_leverage": "20"
+                  },
+                  "BINANCE_UM:PREDICTUSDT:PERP": {
+                    "initial_margin": "19.9734889326752",
+                    "maintenance_margin": "9.9867444663376",
+                    "mark": "0.960578",
+                    "max_leverage": "5"
+                  }
+                },
+                "rules_version": "504aad6864c380b46294992aef9610c5f48e62966a9836e79a9140a21bbd3d27",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "913.120443187950091977282535406632811740303408503699584273934",
+                "virtual_available_usd": "9970.713849638204221885"
+              }
+            },
+            "quantity": "-0.018",
+            "requested_quantity": "-0.018",
+            "risk_model": "ordinary-pm-linear-v1",
+            "rounding_residual": "0",
+            "slippage_bps": "0.09373916140946203095267109740436262057199636292053731287",
+            "system_action": null,
+            "target_quantity": "0",
+            "trial_reference": "5333.95",
+            "unrounded_difference": "-0.018"
+          },
+          "execution_snapshot_id": "58f64cf8be10e251a28a36716cf30ba17402785ba70279721ef3d14492a54fb7"
+        },
+        {
+          "id": "d722acf10551c15f395ffe1ad0c868aec9fd60c17ed85a420812c61c6a57d6bf",
+          "instrument_id": "BINANCE_UM:PREDICTUSDT:PERP",
+          "status": "completed",
+          "result": {
+            "average": "0.9579",
+            "failure": null,
+            "fee": {
+              "fee_amount": "0.0498108",
+              "fee_asset": "USDT",
+              "fee_usdt": "0.0498108",
+              "fee_version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+              "net_quantity_change": "-104",
+              "price": "0.9579",
+              "quantity": "-104",
+              "realized": "-0.063299999999999999999999999999999999999999999999999999999984"
+            },
+            "pm_risk": {
+              "after": {
+                "adjusted_equity_usd": "9995.111820844705659555",
+                "collateral_usd": {
+                  "USDT": "9995.111820844705659555"
+                },
+                "initial_margin_usd": "0",
+                "maintenance_margin_usd": "0",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {},
+                "rules_version": "504aad6864c380b46294992aef9610c5f48e62966a9836e79a9140a21bbd3d27",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": null,
+                "virtual_available_usd": "9995.111820844705659555"
+              },
+              "before": {
+                "adjusted_equity_usd": "9995.440003461606215115",
+                "collateral_usd": {
+                  "USDT": "9995.440003461606215115"
+                },
+                "initial_margin_usd": "19.9734889326752",
+                "maintenance_margin_usd": "9.9867444663376",
+                "model": "ordinary-pm-linear-v1",
+                "negative_balance_reserve_usd": "0",
+                "negative_balance_usdt": "0",
+                "open_order_loss_usd": "0",
+                "positions": {
+                  "BINANCE_UM:PREDICTUSDT:PERP": {
+                    "initial_margin": "19.9734889326752",
+                    "maintenance_margin": "9.9867444663376",
+                    "mark": "0.960578",
+                    "max_leverage": "5"
+                  }
+                },
+                "rules_version": "504aad6864c380b46294992aef9610c5f48e62966a9836e79a9140a21bbd3d27",
+                "source": "https://www.binance.com/en/support/faq/detail/4868b2f1aa6c4d08af973328462bb0bd",
+                "status": "normal",
+                "uni_mmr": "1000.87070788216483681219496530694580202272445900761352499785",
+                "virtual_available_usd": "9975.466514528931015115"
+              }
+            },
+            "quantity": "-104",
+            "requested_quantity": "-104",
+            "risk_model": "ordinary-pm-linear-v1",
+            "rounding_residual": "0",
+            "slippage_bps": "3.13087038196618659987476518472135253600500939261114589856",
+            "system_action": null,
+            "target_quantity": "0",
+            "trial_reference": "0.9582",
+            "unrounded_difference": "-104"
+          },
+          "execution_snapshot_id": "1967ce4d078a19479687006c4e42f1cc6f225341670b477458175163460e8163"
+        }
+      ],
+      "proofs": [
+        {
+          "instrument_id": "BINANCE_UM:ALLUSDT:PERP",
+          "evidence_hash": "50767ad3f78251aa480e72b3cb2fbb993c284e4566727bc28e1918490d5d61d8",
+          "source_update_id": "12372203294928",
+          "fee_rate": "0.0005",
+          "underlying_type": "INDEX",
+          "profile_id": "hkquant-pm-20261208-v2",
+          "single_saved_book": true,
+          "teacher_book_matches": true,
+          "other_student_denied": true
+        },
+        {
+          "instrument_id": "BINANCE_UM:BTCDOMUSDT:PERP",
+          "evidence_hash": "58f64cf8be10e251a28a36716cf30ba17402785ba70279721ef3d14492a54fb7",
+          "source_update_id": "12372203447398",
+          "fee_rate": "0.0005",
+          "underlying_type": "INDEX",
+          "profile_id": "hkquant-pm-20261208-v2",
+          "single_saved_book": true,
+          "teacher_book_matches": true,
+          "other_student_denied": true
+        },
+        {
+          "instrument_id": "BINANCE_UM:PREDICTUSDT:PERP",
+          "evidence_hash": "1967ce4d078a19479687006c4e42f1cc6f225341670b477458175163460e8163",
+          "source_update_id": "12372203463562",
+          "fee_rate": "0.0005",
+          "underlying_type": "PREMARKET",
+          "profile_id": "hkquant-pm-20261208-v2",
+          "single_saved_book": true,
+          "teacher_book_matches": true,
+          "other_student_denied": true
+        }
+      ],
+      "state": {
+        "cash": "9999.38122965",
+        "fees": "0.76907035",
+        "funding": "0",
+        "initial_cash": "10000",
+        "positions": {
+          "BINANCE_UM:ALLUSDT:PERP": {
+            "average": null,
+            "quantity": "0"
+          },
+          "BINANCE_UM:BTCDOMUSDT:PERP": {
+            "average": null,
+            "quantity": "0"
+          },
+          "BINANCE_UM:BTCUSDT:PERP": {
+            "average": null,
+            "quantity": "0"
+          },
+          "BINANCE_UM:PREDICTUSDT:PERP": {
+            "average": null,
+            "quantity": "0"
+          }
+        },
+        "realized": "0.15030000000000000000000000000000000000000000000000000000014"
+      },
+      "teacher_state_matches": true,
+      "teacher_history_matches": true,
+      "idempotent_retry": true
+    }
+  ],
+  "initial_state": {
+    "cash": "9999.798364",
+    "fees": "0.473636",
+    "funding": "0",
+    "initial_cash": "10000",
+    "positions": {
+      "BINANCE_UM:BTCUSDT:PERP": {
+        "average": null,
+        "quantity": "0"
+      }
+    },
+    "realized": "0.272"
+  },
+  "passed": true,
+  "final_state": {
+    "cash": "9999.38122965",
+    "fees": "0.76907035",
+    "funding": "0",
+    "initial_cash": "10000",
+    "positions": {
+      "BINANCE_UM:ALLUSDT:PERP": {
+        "average": null,
+        "quantity": "0"
+      },
+      "BINANCE_UM:BTCDOMUSDT:PERP": {
+        "average": null,
+        "quantity": "0"
+      },
+      "BINANCE_UM:BTCUSDT:PERP": {
+        "average": null,
+        "quantity": "0"
+      },
+      "BINANCE_UM:PREDICTUSDT:PERP": {
+        "average": null,
+        "quantity": "0"
+      }
+    },
+    "realized": "0.15030000000000000000000000000000000000000000000000000000014"
+  },
+  "perpetual_discovered": 522,
+  "perpetual_ready": 522,
+  "rule_profile": {
+    "id": "hkquant-pm-20261208-v2",
+    "version": "ba5c3c91f0beec2c112c81e12945bb267aa45a93714c90ba5a0691f757f1b6b9",
+    "effective_ms": 1796664024739,
+    "mode": "fixed_shared_rules",
+    "policy": {
+      "model": "fixed-course-pm-linear-v1",
+      "vip_level": 0,
+      "interest_free_usdt": "1000.00000000",
+      "auto_exchange_interval_ms": 600000,
+      "auto_exchange_target_fraction": "0.9",
+      "asset_order": "descending_collateral_ratio_then_instrument_id",
+      "unlisted_collateral": "zero_until_new_course_snapshot",
+      "liquidation_execution": "ioc_visible_book_then_retry",
+      "insurance_model": "visible_book_keep_residual_debt",
+      "source": "https://www.binance.com/en/support/faq/detail/c1df531bb7c44ea2a10919a74fd84f5e",
+      "liquidation_source": "https://www.binance.com/en/support/faq/detail/d0c3558829fa41eabeeaf3c32dbe1dad",
+      "simulation_boundary": "Visible books only; residual debt is preserved and blocks new targets; no exchange insurance fund or ADL is invented.",
+      "um_fee_underlying_types": [
+        "COIN",
+        "INDEX",
+        "PREMARKET"
+      ],
+      "um_fee_scope_mode": "shared_course_rate_from_public_vip0_snapshot"
+    }
+  },
+  "intake_restored": true,
+  "readiness_after": {
+    "mode": "live",
+    "status": "running",
+    "ready": true,
+    "enabled_markets": [
+      "alpha",
+      "um"
+    ],
+    "tradable_products": 758,
+    "unavailable_products": 55,
+    "pm_live_status": "course_fixed_profile",
+    "pm_blockers": [],
+    "blockers": [],
+    "service_epoch": 9,
+    "server_time": "2026-12-07T17:23:54.748Z",
+    "synthetic": false
+  },
+  "tests": {
+    "local": 111,
+    "server": 111
+  },
+  "browser": {
+    "actual_teacher_history_checked": true,
+    "actual_three_product_close_results_checked": true,
+    "screenshot": "special-perpetuals-teacher.jpg"
+  }
+}

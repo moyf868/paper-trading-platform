@@ -1,0 +1,74 @@
+{
+  "checked_at": "2026-12-07T06:40:56.109Z",
+  "scope": "local HTTP web cookie+CSRF / Bearer API; not browser UI automation",
+  "synthetic": false,
+  "channel": "web",
+  "signal_id": "real-alpha-web-1796625654642",
+  "receipt": "completed",
+  "account_id": "DEV001",
+  "instrument_id": "BINANCE_ALPHA:ALPHA_1005USDT:SPOT",
+  "order": {
+    "id": "bb7317f03b71b8831d86dea836b64a9cf9a3b8fe4a2574213982891e19c6d92d",
+    "instrument_id": "BINANCE_ALPHA:ALPHA_1005USDT:SPOT",
+    "status": "completed",
+    "result": {
+      "average": "0.08625829",
+      "failure": null,
+      "fee": {
+        "fee_amount": "0.115975",
+        "fee_asset": "ALPHA_1005",
+        "fee_usdt": "0.01000380518275",
+        "fee_version": "6364608dd79a9efc5a02a86e18fd70abe06a204154efbc5d42803812ec41711b",
+        "net_quantity_change": "1159.634025",
+        "price": "0.08625829",
+        "quantity": "1159.75",
+        "realized": "0"
+      },
+      "pm_risk": null,
+      "quantity": "1159.75",
+      "requested_quantity": "1159.75",
+      "risk_model": "cash_funded_alpha_no_credit",
+      "rounding_residual": "0",
+      "slippage_bps": "3.8602491237895550136529420902903977796232079081932207484",
+      "target_quantity": "1159.75",
+      "trial_reference": "0.086225005",
+      "unrounded_difference": "1159.75"
+    },
+    "execution_snapshot_id": "630cd84b34a63c894ba457063ee85b57fae60480e78a8b447cb19c8ad9294da6"
+  },
+  "valuation": {
+    "equity": "10000.03835293365975",
+    "unrealized": "0.0483567388425",
+    "net_pnl": "0.03835293365975"
+  },
+  "source_update_id": "118390706091",
+  "source_endpoint": "https://www.binance.com/bapi/defi/v1/public/alpha-trade/fullDepth",
+  "fee_rule": {
+    "charge": "received",
+    "effective_at": "2025-06-20T06:00:00Z",
+    "fee_model": "alpha_order_book_received_asset",
+    "identity": {
+      "alpha_id": "ALPHA_1005",
+      "cex_asset": "",
+      "chain_id": "56",
+      "contract_address": "0x99991c6aabba5a096f24f250b73580f5179b9999",
+      "evidence_hash": "45dd116a4ba42a43e890c7fa694852c33b195fb8a6624f9be84194e50b3f9f5b",
+      "listed_cex": false,
+      "symbol": "CAP"
+    },
+    "rate": "0.0001",
+    "review_before": "2027-01-07T00:00:00Z",
+    "reviewed_at": "2026-12-07T00:00:00Z",
+    "rule_id": "bsc-order-book-20250620",
+    "source": "https://www.binance.com/en/support/announcement/detail/c58cbaf282ac45819f470176bdc17f3b",
+    "version": "6364608dd79a9efc5a02a86e18fd70abe06a204154efbc5d42803812ec41711b"
+  },
+  "teacher_summary_matches": true,
+  "teacher_history_matches": true,
+  "teacher_book_matches": true,
+  "other_student_denied": true,
+  "idempotent_retry": true,
+  "single_saved_book": true,
+  "saved_side": "asks",
+  "levels": 1
+}

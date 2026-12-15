@@ -1,0 +1,41 @@
+{
+  "checked_at": "2026-12-07T07:02:01.990Z",
+  "read_only": true,
+  "signals_submitted": 0,
+  "results": [
+    {
+      "market": "alpha",
+      "checks": {
+        "exchange_info": {
+          "ok": false,
+          "error": "BINANCE_NETWORK_UNAVAILABLE"
+        },
+        "closed_1h": {
+          "ok": false,
+          "error": "BINANCE_NETWORK_UNAVAILABLE"
+        },
+        "book": {
+          "ok": false,
+          "error": "BINANCE_NETWORK_UNAVAILABLE"
+        }
+      }
+    },
+    {
+      "market": "um",
+      "checks": {
+        "exchange_info": {
+          "ok": false,
+          "error": "BINANCE_NETWORK_UNAVAILABLE"
+        },
+        "closed_1h": {
+          "ok": false,
+          "error": "BINANCE_NETWORK_UNAVAILABLE"
+        },
+        "book": {
+          "ok": false,
+          "error": "BINANCE_NETWORK_UNAVAILABLE"
+        }
+      }
+    }
+  ]
+}

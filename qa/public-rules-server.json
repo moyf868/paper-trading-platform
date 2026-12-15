@@ -1,0 +1,61 @@
+{
+  "architecture": "public_market_official_rules_local_ledger",
+  "exchange_credentials_required": false,
+  "account_tier": "regular_user_no_BNB_discount",
+  "items": [
+    {
+      "kind": "um_fees",
+      "title": "USDT 永续普通用户费率",
+      "status": "verified",
+      "source": "https://www.binance.com/en/vip-institutional-services?tab=holder",
+      "captured_ms": 1796657103120,
+      "effective_ms": 1796657103120,
+      "valid_until_ms": 1799280000000,
+      "version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+      "method": "public_page_observation",
+      "entries": 1
+    },
+    {
+      "kind": "um_brackets",
+      "title": "USDT 永续标准保证金档位",
+      "status": "verified",
+      "source": "https://www.binance.com/bapi/futures/v1/friendly/future/common/brackets",
+      "captured_ms": 1796657729692,
+      "effective_ms": 1796657729692,
+      "valid_until_ms": 1796744129692,
+      "version": "c3679aebab76cff7734f3278dcb0c9f750424f113e16362630eca2a306168478",
+      "method": "anonymous_get",
+      "entries": 939
+    },
+    {
+      "kind": "pm_collateral",
+      "title": "普通 PM 抵押资产与折扣表",
+      "status": "unavailable",
+      "reason": "PUBLIC_RULE_MISSING"
+    },
+    {
+      "kind": "pm_identities",
+      "title": "抵押资产链与合约身份",
+      "status": "unavailable",
+      "reason": "PUBLIC_RULE_MISSING"
+    },
+    {
+      "kind": "pm_indices",
+      "title": "PM 资产美元指数价格",
+      "status": "unavailable",
+      "reason": "PUBLIC_RULE_MISSING"
+    },
+    {
+      "kind": "pm_interest",
+      "title": "USDT 负余额历史日利率",
+      "status": "unavailable",
+      "reason": "PUBLIC_RULE_MISSING"
+    },
+    {
+      "kind": "pm_negative_limit",
+      "title": "USDT 最大负余额",
+      "status": "unavailable",
+      "reason": "PUBLIC_RULE_MISSING"
+    }
+  ]
+}

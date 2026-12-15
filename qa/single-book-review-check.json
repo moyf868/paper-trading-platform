@@ -1,0 +1,283 @@
+{
+  "date": "2026-12-06",
+  "status": "passed_static_checks",
+  "scope": "Document consistency, local links, synthetic fixture arithmetic and VM HTML states only",
+  "reviewed_documents": [
+    "README.md",
+    "docs/01-signal-protocol.md",
+    "docs/02-execution-and-pnl.md",
+    "docs/03-delivery-plan.md",
+    "docs/04-course-alignment.md",
+    "docs/05-visual-design.md",
+    "docs/06-modules-and-permissions.md",
+    "docs/07-data-center.md",
+    "docs/08-signal-center.md",
+    "docs/09-simulated-execution.md",
+    "docs/10-review-and-decisions.md",
+    "docs/11-reliability-and-recovery.md",
+    "docs/12-portfolio-margin.md",
+    "docs/archive/01-signal-protocol.md",
+    "docs/archive/02-execution-and-pnl.md",
+    "docs/archive/README.md",
+    "qa/README.md"
+  ],
+  "local_links": 765,
+  "fragments": 279,
+  "json_blocks": 2,
+  "semantic_checks": [
+    {
+      "check": "JavaScript syntax unified-design.js",
+      "passed": true
+    },
+    {
+      "check": "JavaScript syntax demo-data.js",
+      "passed": true
+    },
+    {
+      "check": "README links updated single-book figure",
+      "passed": true
+    },
+    {
+      "check": "Flow step 02 explicitly one book",
+      "passed": true
+    },
+    {
+      "check": "Flow contains no two-book label",
+      "passed": true
+    },
+    {
+      "check": "No obsolete flow asset remains",
+      "passed": true
+    },
+    {
+      "check": "02 explicitly same-book calculation and fill",
+      "passed": true
+    },
+    {
+      "check": "01 and 02 do not route to old body",
+      "passed": true
+    },
+    {
+      "check": "Current protocol v3",
+      "passed": true
+    },
+    {
+      "check": "No secondary book fields",
+      "passed": true
+    },
+    {
+      "check": "Signal stores reference only",
+      "passed": true
+    },
+    {
+      "check": "Single candidate immutable per plan",
+      "passed": true
+    },
+    {
+      "check": "Depth failure persists evidence",
+      "passed": true
+    },
+    {
+      "check": "No retry with replacement book",
+      "passed": true
+    },
+    {
+      "check": "Evidence and commit separated",
+      "passed": true
+    },
+    {
+      "check": "Nonpositive equity cannot reverse target direction",
+      "passed": true
+    },
+    {
+      "check": "Outage no account writes",
+      "passed": true
+    },
+    {
+      "check": "Recovery trades only after running",
+      "passed": true
+    },
+    {
+      "check": "Account stop separate from site outage",
+      "passed": true
+    },
+    {
+      "check": "Archive clearly obsolete 01-signal-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "Archive clearly obsolete 02-execution-and-pnl.md",
+      "passed": true
+    },
+    {
+      "check": "Historical QA labeled data-center-document-check.json",
+      "passed": true
+    },
+    {
+      "check": "Historical QA labeled execution-document-check.json",
+      "passed": true
+    },
+    {
+      "check": "Historical QA labeled module-workflows-check.json",
+      "passed": true
+    },
+    {
+      "check": "Historical QA labeled modules-permissions-check.json",
+      "passed": true
+    },
+    {
+      "check": "Historical QA labeled overall-review-check.json",
+      "passed": true
+    },
+    {
+      "check": "Historical QA labeled separate-portals-static-check.json",
+      "passed": true
+    },
+    {
+      "check": "Historical QA labeled signal-center-document-check.json",
+      "passed": true
+    },
+    {
+      "check": "Historical QA labeled user-decisions-check.json",
+      "passed": true
+    },
+    {
+      "check": "Historical QA labeled visual-design-static-check.json",
+      "passed": true
+    },
+    {
+      "check": "alpha fill arithmetic",
+      "passed": true
+    },
+    {
+      "check": "alpha P0 from same stored book",
+      "passed": true
+    },
+    {
+      "check": "alpha target from same P0",
+      "passed": true
+    },
+    {
+      "check": "alpha evidence hash",
+      "passed": true
+    },
+    {
+      "check": "alpha evidence planned allocation",
+      "passed": true
+    },
+    {
+      "check": "alpha valuation and slippage",
+      "passed": true
+    },
+    {
+      "check": "perp fill arithmetic",
+      "passed": true
+    },
+    {
+      "check": "perp P0 from same stored book",
+      "passed": true
+    },
+    {
+      "check": "perp target from same P0",
+      "passed": true
+    },
+    {
+      "check": "perp evidence hash",
+      "passed": true
+    },
+    {
+      "check": "perp evidence planned allocation",
+      "passed": true
+    },
+    {
+      "check": "perp valuation and slippage",
+      "passed": true
+    },
+    {
+      "check": "Unified capital conservation",
+      "passed": true
+    },
+    {
+      "check": "Depth failure example arithmetic",
+      "passed": true
+    },
+    {
+      "check": "No credential literal in public documents",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "prototype": {
+    "states": 72,
+    "roles": 2,
+    "filters": 3,
+    "scenarios": 4,
+    "modules": 3,
+    "single_book_label": true,
+    "signal_view_has_no_book_copy": true,
+    "outage_no_business_actions": true,
+    "method": "Node VM, no browser layout validation"
+  },
+  "execution_evidence": {
+    "per_product_order": 1,
+    "receipt_time_books": 0,
+    "products_in_combined_example": 2,
+    "planned_allocation_separate_from_commit": true,
+    "examples": [
+      {
+        "product": "ALPHA_175USDT",
+        "execution_books": 1,
+        "notional": "5011.00",
+        "fee": "2.505500"
+      },
+      {
+        "product": "BTCUSDT",
+        "execution_books": 1,
+        "notional": "1999.800",
+        "fee": "0.9999000"
+      }
+    ]
+  },
+  "arithmetic": {
+    "cash": "4985.6926000",
+    "equity": "10105.4926000",
+    "net_pnl": "105.4926000"
+  },
+  "private_credentials": "not accessed or regenerated in this review",
+  "not_tested": [
+    "Live Binance API responses or rate limits",
+    "Real PM calculations, interest or liquidation",
+    "Backend concurrency, persistence and crash recovery",
+    "Browser layout and responsive rendering",
+    "External URL availability"
+  ],
+  "file_sha256": {
+    "assets/architecture.svg": "757234613a46b2e277d81b158ebb8bcb284cbbb4a26521256aa842dd4751e413",
+    "assets/demo-data.js": "ad6dd2680fbf6caf2fa84174bbbb3ce9b525c8050559245dff94289b291dce7f",
+    "assets/design.css": "3dc6397ec6d72ce79e7aee75e33122a65cc4d14372229000e5121ac72f52fc12",
+    "assets/execution-flow-single-book.svg": "90b65fe44cad3ac55fc3f1461bd6f2b5d83753a35e7b360c9533c9992c57290e",
+    "assets/unified-design.js": "a21edac018b73e8a1bcc2399e09fa5b375fcfee7877841fed2a9d45570026039",
+    "docs/01-signal-protocol.md": "1c822ce0e4dd2d2f339a20932cc80c705a0fe5c0c4f4b21099c854ba9749d806",
+    "docs/02-execution-and-pnl.md": "e7c827b293cf0a764c5c168ec9efa06f5a99bbc4521b49ef1c0fb804157b2fbc",
+    "docs/03-delivery-plan.md": "becb5a6c1508c2eefe31f2e72656bf71668060689fd3214b3e59a6d68111a1d2",
+    "docs/04-course-alignment.md": "9389e9e37fdec6039da2dc28056a296d47c1980d60d72aeffa2323427631c01e",
+    "docs/05-visual-design.html": "83e7155b326b130b3a2c6d2f1b5be5a3c65d11d0ab7524358565030c3e2bf3c6",
+    "docs/05-visual-design.md": "934c70ec327ef2d0624c8f81ad6e10209481473f4035736cc5deb2c5cf44455c",
+    "docs/06-modules-and-permissions.md": "64e5363c13f3885050f107fbed72b31dbb1f7fb354911b638d67b2a6e9439ad6",
+    "docs/07-data-center.md": "f8725b5bbf22b401331591bfbaf49d4be9f8720e6a8df23ec2aa015b6b5f63cf",
+    "docs/08-signal-center.md": "fb0f2a61b512b4e83570fcd96c573829865da1f48e50345be91258fe2ce224ce",
+    "docs/09-simulated-execution.md": "70e10582c77906c8d7bc0592a51b6bc60c815532e46c4c2b232f7cf57dbf333c",
+    "docs/10-review-and-decisions.md": "3f1eeed31be62edd5ede83db5d245041684070120603f55f1d44b4755d1ee356",
+    "docs/11-reliability-and-recovery.md": "f4a0ba10c2f9e28e76002cc40d9b710f453e4703d70bd60f95ac4d3bd759f17a",
+    "docs/12-portfolio-margin.md": "e7042a10445d0668e1f86074783214403df76f53e3acabc611a04406e3f07bf2",
+    "docs/archive/01-signal-protocol.md": "286a2aa5b423a44e00593cc1c3ab8616d7db7c8271b67e6a8187e3ba43e438b7",
+    "docs/archive/02-execution-and-pnl.md": "e3e042a7a0da7ae10e502535cf3ef82b74636a1c25f132a75b320f5016cd898e",
+    "docs/archive/README.md": "04a2275621642fb291301491994b12aea94cd3d369ac587a08be33a5847dd02f",
+    "docs/student-design.html": "3041f1c426d30472904a8bebd5c0348a2c1f3aec207020c3d88f4ba0c980d26c",
+    "docs/teacher-design.html": "79625c1be09265d1ec0a1149b54712ac880a087157267440505787088eaf4595",
+    "qa/README.md": "caa08276155a1e4343b3c43b3ec63f2ef46b9814b60ecd8ef24164f77c9bd143",
+    "README.md": "bb9eefd4d7ba83ff77f2f6739df5800e9507248d5331838c25e81d8f8d7e55e2"
+  },
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

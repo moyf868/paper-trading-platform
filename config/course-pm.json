@@ -1,0 +1,66 @@
+{
+  "schema": "course-pm-v1",
+  "mode": "fixed_shared_rules",
+  "profiles": [
+    {
+      "id": "hkquant-pm-20261208-v1",
+      "effective_ms": 1796660327837,
+      "snapshots": {
+        "pm_collateral": "cd9a00cc8d3d9d0f027e7de4154c035ff3274309c114f014a2afb9f5086f9311",
+        "pm_identities": "8935d8f7081a88860bdf1838dcd84bcdd081c69887dcb11b01ca5f1fabbdc26b",
+        "pm_interest": "03da1fbe54025a3bc64fa825d50abe33c79a3b2be3e317e3a06d92a6fcc33432",
+        "pm_negative_limit": "58d36d3abbcdd59884abce6a81f8e46eddb68aba3936540e52d455301a8b030c",
+        "um_fees": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+        "um_brackets": "c3679aebab76cff7734f3278dcb0c9f750424f113e16362630eca2a306168478"
+      },
+      "policy": {
+        "model": "fixed-course-pm-linear-v1",
+        "vip_level": 0,
+        "interest_free_usdt": "1000.00000000",
+        "auto_exchange_interval_ms": 600000,
+        "auto_exchange_target_fraction": "0.9",
+        "asset_order": "descending_collateral_ratio_then_instrument_id",
+        "unlisted_collateral": "zero_until_new_course_snapshot",
+        "liquidation_execution": "ioc_visible_book_then_retry",
+        "insurance_model": "visible_book_keep_residual_debt",
+        "source": "https://www.binance.com/en/support/faq/detail/c1df531bb7c44ea2a10919a74fd84f5e",
+        "liquidation_source": "https://www.binance.com/en/support/faq/detail/d0c3558829fa41eabeeaf3c32dbe1dad",
+        "simulation_boundary": "Visible books only; residual debt is preserved and blocks new targets; no exchange insurance fund or ADL is invented."
+      }
+    },
+    {
+      "id": "hkquant-pm-20261208-v2",
+      "effective_ms": 1796664024739,
+      "snapshots": {
+        "pm_collateral": "cd9a00cc8d3d9d0f027e7de4154c035ff3274309c114f014a2afb9f5086f9311",
+        "pm_identities": "8935d8f7081a88860bdf1838dcd84bcdd081c69887dcb11b01ca5f1fabbdc26b",
+        "pm_interest": "03da1fbe54025a3bc64fa825d50abe33c79a3b2be3e317e3a06d92a6fcc33432",
+        "pm_negative_limit": "58d36d3abbcdd59884abce6a81f8e46eddb68aba3936540e52d455301a8b030c",
+        "um_fees": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+        "um_brackets": "c3679aebab76cff7734f3278dcb0c9f750424f113e16362630eca2a306168478"
+      },
+      "policy": {
+        "model": "fixed-course-pm-linear-v1",
+        "vip_level": 0,
+        "interest_free_usdt": "1000.00000000",
+        "auto_exchange_interval_ms": 600000,
+        "auto_exchange_target_fraction": "0.9",
+        "asset_order": "descending_collateral_ratio_then_instrument_id",
+        "unlisted_collateral": "zero_until_new_course_snapshot",
+        "liquidation_execution": "ioc_visible_book_then_retry",
+        "insurance_model": "visible_book_keep_residual_debt",
+        "source": "https://www.binance.com/en/support/faq/detail/c1df531bb7c44ea2a10919a74fd84f5e",
+        "liquidation_source": "https://www.binance.com/en/support/faq/detail/d0c3558829fa41eabeeaf3c32dbe1dad",
+        "simulation_boundary": "Visible books only; residual debt is preserved and blocks new targets; no exchange insurance fund or ADL is invented.",
+        "um_fee_underlying_types": [
+          "COIN",
+          "INDEX",
+          "PREMARKET"
+        ],
+        "um_fee_scope_mode": "shared_course_rate_from_public_vip0_snapshot"
+      }
+    }
+  ],
+  "version": "ba5c3c91f0beec2c112c81e12945bb267aa45a93714c90ba5a0691f757f1b6b9",
+  "alpha_fee_version": "6364608dd79a9efc5a02a86e18fd70abe06a204154efbc5d42803812ec41711b"
+}

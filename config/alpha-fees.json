@@ -1,0 +1,17 @@
+{
+  "schema": "alpha-official-fees-v1",
+  "scope": "Alpha order-book simulation; not instant on-chain swap",
+  "unverified_networks": "No fallback. Products remain visible and zero-only until a verified rule is added.",
+  "rules": [
+    {
+      "id": "bsc-order-book-20250620",
+      "chain_id": "56",
+      "rate": "0.0001",
+      "effective_at": "2025-06-20T06:00:00Z",
+      "reviewed_at": "2026-12-07T00:00:00Z",
+      "review_before": "2027-01-07T00:00:00Z",
+      "source": "https://www.binance.com/en/support/announcement/detail/c58cbaf282ac45819f470176bdc17f3b",
+      "received_asset_source": "https://www.binance.com/en/support/faq/detail/60cc2e54aa32453387523c10254438c1"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "checked_ms": 1796662439128,
+  "release": "20261207T165131Z",
+  "tests_local": 107,
+  "tests_server": 107,
+  "readiness": {
+    "mode": "live",
+    "status": "running",
+    "ready": true,
+    "enabled_markets": [
+      "alpha",
+      "um"
+    ],
+    "tradable_products": 755,
+    "unavailable_products": 58,
+    "pm_live_status": "course_fixed_profile",
+    "pm_blockers": [],
+    "blockers": [],
+    "service_epoch": 8,
+    "server_time": "2026-12-07T16:53:56.768Z",
+    "synthetic": false
+  },
+  "public_rules": {
+    "architecture": "public_market_official_rules_local_ledger",
+    "exchange_credentials_required": false,
+    "account_tier": "regular_user_no_BNB_discount",
+    "items": [
+      {
+        "kind": "um_fees",
+        "title": "USDT 永续普通用户费率",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/en/vip-institutional-services?tab=holder",
+        "captured_ms": 1796657103120,
+        "effective_ms": 1796657103120,
+        "valid_until_ms": null,
+        "version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+        "method": "public_page_observation",
+        "entries": 1,
+        "profile_id": "hkquant-pm-20261208-v1",
+        "detail": "普通用户市价手续费 0.0500%；无 BNB 折扣"
+      },
+      {
+        "kind": "um_brackets",
+        "title": "USDT 永续标准保证金档位",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/futures/v1/friendly/future/common/brackets",
+        "captured_ms": 1796657729692,
+        "effective_ms": 1796657729692,
+        "valid_until_ms": null,
+        "version": "c3679aebab76cff7734f3278dcb0c9f750424f113e16362630eca2a306168478",
+        "method": "anonymous_get",
+        "entries": 939,
+        "profile_id": "hkquant-pm-20261208-v1"
+      },
+      {
+        "kind": "pm_collateral",
+        "title": "普通 PM 抵押资产与折扣表",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/margin/v1/public/margin/portfolio/retail-tiered-collateral-rate",
+        "captured_ms": 1796659726370,
+        "effective_ms": 1796659726370,
+        "valid_until_ms": null,
+        "version": "cd9a00cc8d3d9d0f027e7de4154c035ff3274309c114f014a2afb9f5086f9311",
+        "method": "anonymous_get",
+        "entries": 526,
+        "profile_id": "hkquant-pm-20261208-v1"
+      },
+      {
+        "kind": "pm_identities",
+        "title": "抵押资产链与合约身份",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list",
+        "captured_ms": 1796659876948,
+        "effective_ms": 1796659876948,
+        "valid_until_ms": null,
+        "version": "8935d8f7081a88860bdf1838dcd84bcdd081c69887dcb11b01ca5f1fabbdc26b",
+        "method": "anonymous_get",
+        "entries": 688,
+        "profile_id": "hkquant-pm-20261208-v1"
+      },
+      {
+        "kind": "pm_indices",
+        "title": "PM 资产美元指数价格",
+        "status": "live",
+        "source": "https://www.binance.com/bapi/futures/v1/public/future/common/portfolio-asset-price",
+        "detail": "执行与风险检查时读取公开美元指数；价格不冻结"
+      },
+      {
+        "kind": "pm_interest",
+        "title": "USDT 负余额日利率",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/margin/v1/friendly/margin/vip/spec/list-all",
+        "captured_ms": 1796659936063,
+        "effective_ms": 1796659936063,
+        "valid_until_ms": null,
+        "version": "03da1fbe54025a3bc64fa825d50abe33c79a3b2be3e317e3a06d92a6fcc33432",
+        "method": "anonymous_get",
+        "entries": 1,
+        "profile_id": "hkquant-pm-20261208-v1",
+        "detail": "固定日利率 0.00960000%；免息 1000.00000000 USDT"
+      },
+      {
+        "kind": "pm_negative_limit",
+        "title": "USDT 最大负余额",
+        "status": "course_fixed",
+        "source": "https://www.binance.com/bapi/margin/v1/friendly/margin/portfolio/negative-balance-interest-threshold",
+        "captured_ms": 1796659726771,
+        "effective_ms": 1796659726771,
+        "valid_until_ms": null,
+        "version": "58d36d3abbcdd59884abce6a81f8e46eddb68aba3936540e52d455301a8b030c",
+        "method": "anonymous_get",
+        "entries": 1,
+        "profile_id": "hkquant-pm-20261208-v1",
+        "detail": "最大负余额 5000000.00000000 USDT"
+      }
+    ],
+    "course_profile": {
+      "id": "hkquant-pm-20261208-v1",
+      "version": "2a2d806a703a1b21fe74e21e8064ec00941ad2d3decb16164c7f48e2d405da04",
+      "effective_ms": 1796660327837,
+      "mode": "fixed_shared_rules",
+      "policy": {
+        "model": "fixed-course-pm-linear-v1",
+        "vip_level": 0,
+        "interest_free_usdt": "1000.00000000",
+        "auto_exchange_interval_ms": 600000,
+        "auto_exchange_target_fraction": "0.9",
+        "asset_order": "descending_collateral_ratio_then_instrument_id",
+        "unlisted_collateral": "zero_until_new_course_snapshot",
+        "liquidation_execution": "ioc_visible_book_then_retry",
+        "insurance_model": "visible_book_keep_residual_debt",
+        "source": "https://www.binance.com/en/support/faq/detail/c1df531bb7c44ea2a10919a74fd84f5e",
+        "liquidation_source": "https://www.binance.com/en/support/faq/detail/d0c3558829fa41eabeeaf3c32dbe1dad",
+        "simulation_boundary": "Visible books only; residual debt is preserved and blocks new targets; no exchange insurance fund or ADL is invented."
+      }
+    }
+  },
+  "post_restart_ledger_matches": true,
+  "private_paths": {
+    "/private/sandbox-login.json": 404,
+    "/data/live.db": 404,
+    "/config/course-pm.json": 404
+  },
+  "blocked_perpetuals": [
+    {
+      "id": "BINANCE_UM:ALLUSDT:PERP",
+      "reasons": [
+        "PUBLIC_FEE_SCOPE_UNVERIFIED"
+      ]
+    },
+    {
+      "id": "BINANCE_UM:BTCDOMUSDT:PERP",
+      "reasons": [
+        "PUBLIC_FEE_SCOPE_UNVERIFIED"
+      ]
+    },
+    {
+      "id": "BINANCE_UM:PREDICTUSDT:PERP",
+      "reasons": [
+        "PUBLIC_FEE_SCOPE_UNVERIFIED"
+      ]
+    }
+  ],
+  "real_flow_report": "course-pm-acceptance.json",
+  "trade_acceptance_release": "20261207T163337Z"
+}

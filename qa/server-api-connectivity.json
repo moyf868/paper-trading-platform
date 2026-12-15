@@ -1,0 +1,85 @@
+{
+  "checked_at": "2026-12-07T07:20:33.246714+00:00",
+  "execution_location": "deployment_server",
+  "ssh_route": "documented HTTP proxy 127.0.0.1:7897",
+  "strict_host_key_checking": true,
+  "read_only": true,
+  "signals_submitted": 0,
+  "pm_read_key_in_environment": false,
+  "pm_read_secret_in_environment": false,
+  "results": [
+    {
+      "name": "alpha_exchange",
+      "http_status": 200,
+      "api_code": "000000",
+      "ok": true,
+      "tradable_usdt_products": 291
+    },
+    {
+      "name": "alpha_kline",
+      "symbol": "ALPHA_1005USDT",
+      "http_status": 200,
+      "ok": true,
+      "rows": 1,
+      "closed_hour_matches": true
+    },
+    {
+      "name": "alpha_book",
+      "symbol": "ALPHA_1005USDT",
+      "http_status": 200,
+      "ok": true,
+      "best_bid": "0.08617546",
+      "best_ask": "0.08624407",
+      "bid_levels": 61,
+      "ask_levels": 161,
+      "source_update_id": "118399799926",
+      "uncrossed": true
+    },
+    {
+      "name": "um_exchange",
+      "http_status": 200,
+      "ok": true,
+      "tradable_usdt_products": 522
+    },
+    {
+      "name": "um_kline",
+      "symbol": "BTCUSDT",
+      "http_status": 200,
+      "ok": true,
+      "rows": 1,
+      "closed_hour_matches": true
+    },
+    {
+      "name": "um_mark_kline",
+      "symbol": "BTCUSDT",
+      "http_status": 200,
+      "ok": true,
+      "rows": 1,
+      "closed_hour_matches": true
+    },
+    {
+      "name": "um_book",
+      "symbol": "BTCUSDT",
+      "http_status": 200,
+      "ok": true,
+      "best_bid": "48114.10",
+      "best_ask": "48114.20",
+      "bid_levels": 1000,
+      "ask_levels": 1000,
+      "source_update_id": "12366919817401",
+      "uncrossed": true
+    },
+    {
+      "name": "um_funding",
+      "symbol": "BTCUSDT",
+      "http_status": 200,
+      "ok": true,
+      "latest_event": {
+        "fundingTime": 1796601600000,
+        "fundingRate": "0.00001078",
+        "markPrice": "46408.00361594",
+        "rateType": "Regular"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "model": "ordinary-pm-linear-v2",
+  "source": "https://www.binance.com/en/support/faq/detail/c1df531bb7c44ea2a10919a74fd84f5e",
+  "liquidation_source": "https://www.binance.com/en/support/faq/detail/d0c3558829fa41eabeeaf3c32dbe1dad",
+  "review_before": "2027-01-07T00:00:00Z",
+  "vip_level": 0,
+  "interest_free_usdt": "1000",
+  "auto_exchange_interval_ms": 600000,
+  "auto_exchange_target_fraction": "0.9",
+  "maximum_negative_usdt": null,
+  "maximum_negative_source": null,
+  "asset_order": "descending_collateral_ratio_then_instrument_id",
+  "liquidation_execution": "ioc_visible_book_then_retry",
+  "insurance_model": "disabled_until_reviewed",
+  "notes": "The current FAQ specifies 90%; the older announcement specifies 80%. Maximum negative balance is a separate input from the interest-free threshold. Null means unavailable, never unlimited or zero. Public book execution cannot reproduce exchange position assumption or ADL."
+}

@@ -1,0 +1,43 @@
+{
+  "readme_chinese_characters": 289,
+  "readme_diagrams": 1,
+  "portal_checks": {
+    "student-design.html": {
+      "sections": [
+        "student",
+        "signal"
+      ],
+      "navigation_stays_in_portal": true,
+      "only_expected_screens": true,
+      "duplicate_ids": false,
+      "missing_targets": [],
+      "html_nesting_errors": [],
+      "unclosed_tags": [],
+      "javascript_syntax_ok": true,
+      "identity": "学生 S001",
+      "links_to_other_portal": false
+    },
+    "teacher-design.html": {
+      "sections": [
+        "teacher",
+        "account"
+      ],
+      "navigation_stays_in_portal": true,
+      "only_expected_screens": true,
+      "duplicate_ids": false,
+      "missing_targets": [],
+      "html_nesting_errors": [],
+      "unclosed_tags": [],
+      "javascript_syntax_ok": true,
+      "identity": "课程老师",
+      "links_to_other_portal": false
+    }
+  },
+  "local_links_checked": 36,
+  "broken_links": [],
+  "legacy_entry": "redirects to student-design.html#student only",
+  "browser_rendering": "not performed; static checks only",
+  "authorization": "visual separation only; backend authentication not implemented",
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

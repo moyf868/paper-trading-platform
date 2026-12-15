@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-06T09:58:02.805Z",
+  "service": "http://127.0.0.1:8000",
+  "mode": "sandbox",
+  "http_checks": [
+    {
+      "route": "/student",
+      "status": 200
+    },
+    {
+      "route": "/teacher",
+      "status": 200
+    },
+    {
+      "route": "/web/portal.js",
+      "status": 200
+    },
+    {
+      "route": "/web/portal.css",
+      "status": 200
+    },
+    {
+      "route": "/web/theme.js",
+      "status": 200
+    },
+    {
+      "route": "/openapi.json",
+      "status": 200
+    }
+  ],
+  "same_browser_separate_role_sessions": true,
+  "real_http_web_submit_teacher_sync": true,
+  "completed_orders": 2,
+  "evidence_verified": true,
+  "private_files_denied": true,
+  "browser_layout_tested": false,
+  "real_student_credentials_used": false
+}

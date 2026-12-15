@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-06",
+  "status": "passed_http_integration_and_theme_logic",
+  "checks_count": 27,
+  "checks": [
+    "Both roles default dark without saved preference",
+    "Theme toggle persists and syncs to other role",
+    "Reload remembers explicit light preference",
+    "Switching back to dark syncs every open role",
+    "Dark attribute prevents initial light flash student-design.html",
+    "Dark attribute prevents initial light flash teacher-design.html",
+    "Dark styles cover forms tables charts and feedback",
+    "Both clients load the same persisted initial revision",
+    "Web submission appears in teacher history without reload",
+    "Teacher class summary and student positions update together",
+    "Teacher selected-student fills reflect the exact submitted signal",
+    "Reload restores shared holdings and history",
+    "Concurrent API retries do not add records or fees",
+    "Persistent ledger has exactly one result for duplicate request",
+    "Teacher permission change reaches student immediately",
+    "Shared permission enforced at service",
+    "Restart ledger matches previous committed state",
+    "Teacher reset updates both portals and restores fixtures",
+    "API demonstration also updates teacher histories and fills",
+    "Global outage stops worker and synchronizes both roles",
+    "Both role UIs show outage",
+    "Recovery cancels old target instead of replaying",
+    "Server never exposes /private/student-credentials-20261206.csv",
+    "Server never exposes /.demo-state/ledger.json",
+    "Server never exposes /demo/server.cjs",
+    "Mutation requires demo token",
+    "Old page cannot mutate new reset generation"
+  ],
+  "verification": "Real loopback HTTP service + two VM clients using the real shared adapter and generated UI handlers; not a browser layout test",
+  "theme": "Dark default, remembered preference and storage-event propagation checked",
+  "not_tested": [
+    "Browser rendered layout or real pointer/keyboard interaction",
+    "Production authentication/Portfolio Margin",
+    "Live Binance data or student credentials"
+  ]
+}

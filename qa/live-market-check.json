@@ -1,0 +1,60 @@
+{
+  "checked_at": "2026-12-07T06:15:22.900878+00:00",
+  "actual_mode": "live",
+  "synthetic": false,
+  "products": 291,
+  "stored_product_hours": 6979,
+  "markets": {
+    "alpha": {
+      "catalog_at": "2026-12-07T06:10:57.141Z",
+      "products": 291,
+      "error": "BINANCE_NETWORK_UNAVAILABLE",
+      "expected": 0,
+      "latest_hours": 0,
+      "processed": 0,
+      "status": "unavailable",
+      "stored_hours": 0,
+      "collector_status": "incomplete",
+      "heartbeat_at": "2026-12-07T06:15:13.389Z"
+    },
+    "um": {
+      "catalog_at": null,
+      "products": 0,
+      "error": "BINANCE_LOCATION_RESTRICTED",
+      "expected": 0,
+      "latest_hours": 0,
+      "processed": 0,
+      "status": "unavailable",
+      "stored_hours": 0,
+      "collector_status": "incomplete",
+      "heartbeat_at": "2026-12-07T06:15:13.389Z"
+    }
+  },
+  "checks": [
+    "student_teacher_same_market_data",
+    "24_real_closed_klines",
+    "anonymous_401",
+    "other_student_books_404",
+    "teacher_live_books_empty",
+    "live_signals_fail_closed_503",
+    "private_credentials_not_served",
+    "no_synthetic_rows_or_old_ledger_in_live_db"
+  ],
+  "database_counts": {
+    "market_hours": 6979,
+    "signals": 0,
+    "ledger": 0
+  },
+  "unit_tests_passed": 53,
+  "browser_checks": [
+    "student_login_real_data",
+    "candle_click_changes_OHLC",
+    "teacher_login_same_291_products_6979_hours",
+    "teacher_book_filter_empty_with_three_dev_accounts"
+  ],
+  "limits": [
+    "USDT perpetual not validated locally: HTTP 451 / TLS errors",
+    "Portfolio Margin engine and Alpha fee coverage incomplete; live signal execution disabled",
+    "no production PostgreSQL/backup/capacity validation"
+  ]
+}

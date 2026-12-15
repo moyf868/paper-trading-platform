@@ -1,0 +1,12 @@
+{
+  "archive": "paper-20261207T073215Z.tar.gz",
+  "sha256": "41c46d38ca5b642da39c1effd6dd0fe67b49354a95e408d52ed4d450ac14b205",
+  "bytes": 79498,
+  "files": 38,
+  "excluded": [
+    "private credentials",
+    "local databases",
+    "local market evidence"
+  ],
+  "status": "prepared_not_deployed"
+}

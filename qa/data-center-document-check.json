@@ -1,0 +1,20 @@
+{
+  "documents": [
+    "README.md",
+    "docs\\07-data-center.md",
+    "docs\\08-signal-center.md",
+    "docs\\09-simulated-execution.md"
+  ],
+  "local_links_checked": 27,
+  "anchors_checked": 7,
+  "errors": [],
+  "sha256": {
+    "README.md": "8a4a6aebdca6d054131f29b7ce63ef3e9e5cffa9f1328bc882b093ae2afcd1d2",
+    "docs\\07-data-center.md": "4acca1dfcb53d27a82c2688e6924489b73288071e0533877825f3dfb1c743b8b",
+    "docs\\08-signal-center.md": "0fcad7ee4b243996fa411966af9b95620d380ad7d12ce9fa42d3089d0c360c11",
+    "docs\\09-simulated-execution.md": "cdbd5f94ecc34429428a2b771bdf92125251b51139f9b9a40b2b47892b613aee"
+  },
+  "evidence_scope": "Documentation-only review: local links, explicit anchors, code fences and JSON example syntax checked. Official API documentation reviewed. No live API, backend, deployment or visual rendering tests.",
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

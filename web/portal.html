@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HKQuant · 模拟交易</title><script src="/web/theme.js"></script><link rel="stylesheet" href="/web/portal.css"></head>
+<body>
+<header><a href="#" id="brand">HKQuant / PAPER</a><span id="role-title"></span><div class="header-actions"><button id="theme-toggle">☀ 浅色主题</button><button id="logout" hidden>退出</button></div></header>
+<main>
+<div id="service-banner" role="status">正在读取服务状态…</div>
+<section id="login-panel" class="card login"><p class="eyebrow">课程模拟交易平台</p><h1 id="login-title">学生登录</h1><p>使用邮箱和平台密钥登录自己的账户。</p><form id="login-form"><label>邮箱<input id="email" type="email" autocomplete="username" required></label><label>平台密钥<input id="key" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">登录</button></form><p id="login-result" role="alert"></p></section>
+<div id="workspace" hidden>
+<div class="page-heading"><div><p class="eyebrow" id="identity"></p><h1 id="page-title">我的账户</h1></div><span id="updated"></span></div>
+<nav id="navigation" aria-label="账户功能"></nav>
+<div id="message" role="status"></div>
+<section id="admin-service" class="card" hidden><h2>运行控制 · Admin</h2><p>故障恢复前核对数据与账本。恢复后只处理新目标，旧目标不会补做。</p><label>本次操作原因<input id="service-reason" maxlength="500" placeholder="填写已核对的故障原因与恢复依据"></label><div class="toolbar"><button id="service-stop">维护停服</button><button id="service-resume">恢复运行</button></div><p id="service-action-result" role="status"></p></section>
+<section id="data" class="pane">
+<div class="section-heading"><div><p class="eyebrow">DATA CENTER / 数据中心</p><h2>行情归档与执行证据</h2></div><button id="dc-refresh">刷新数据</button></div>
+<div class="toolbar"><button id="dc-market-tab" class="selected">小时行情 · 1h</button><button id="dc-books-tab">执行盘口 · Order book</button></div>
+<div id="dc-market-panel">
+<p id="dc-source-note" class="data-notice"></p><div id="dc-metrics" class="metrics"></div>
+<div id="dc-market-status" class="table-wrap card" hidden></div>
+<div class="card"><div class="section-heading"><h2>已保存的小时 K 线</h2><span id="dc-publication"></span></div>
+<div class="toolbar data-filters"><label>产品<select id="dc-product"></select></label><label>价格口径<select id="dc-kind"><option value="trade">成交价格</option><option value="mark">永续标记价格</option></select></label><label>显示区间<select id="dc-hours"><option value="24">24 小时</option><option value="72">72 小时</option><option value="168">7 天</option></select></label><button id="dc-older">更早</button><button id="dc-latest">回到最新</button></div>
+<p id="dc-range"></p><div id="dc-candle-readout" class="chart-readout" aria-live="polite"></div><div id="dc-kline-chart" class="data-chart"></div>
+<p class="chart-help">鼠标悬停、点击或 Tab 聚焦蜡烛查看 OHLC 与成交量。空白小时表示未保存，不补零、不连接缺口。时间均为北京时间。</p>
+<details><summary>查看这段行情的原始字段与版本</summary><div class="table-wrap" id="dc-kline-table"></div></details></div>
+<div class="card"><h2>官方公共规则</h2><p id="dc-rule-note"></p><div class="table-wrap" id="dc-rules-table"></div></div>
+<div class="card"><h2>数据覆盖情况</h2><label>查找产品<input id="dc-search" placeholder="Alpha / BTC / 产品 ID"></label><p id="dc-catalog-note"></p><div class="table-wrap" id="dc-inventory"></div></div></div>
+<div id="dc-books-panel" hidden><div class="card"><h2 id="dc-book-title">我的执行盘口</h2><p>从成交或失败结果回到当时的单份盘口。深度不足的失败单也可复核；这里不展示实时盘口。</p>
+<div class="toolbar data-filters"><label id="dc-account-label" hidden>学生<select id="dc-account"><option value="">全部学生</option></select></label><label>执行结果<select id="dc-book-status"><option value="">全部结果</option><option value="completed">已成交</option><option value="failed">零成交 / 失败</option></select></label><label>查找产品<input id="dc-book-product" placeholder="完整产品 ID（可留空）"></label><button id="dc-book-search">查询</button></div>
+<div class="table-wrap" id="dc-book-list"></div><div class="toolbar"><button id="dc-book-prev">上一页</button><span id="dc-book-page"></span><button id="dc-book-next">下一页</button></div></div></div>
+</section>
+<section id="overview" class="pane"><div class="card"><h2>全班账户与持仓</h2><label>查找学生<input id="student-search" placeholder="邮箱或账户编号"></label><div class="table-wrap" id="class-table"></div></div><div class="card"><h2>按产品汇总</h2><p>每位学生独立模拟，保证金不跨账户抵消。</p><div class="table-wrap" id="aggregate-table"></div></div></section>
+<section id="positions" class="pane"><div id="metrics" class="metrics"></div><div class="card"><h2>实际持仓</h2><p id="valuation-note"></p><div class="table-wrap" id="position-table"></div></div></section>
+<section id="submit" class="pane"><div class="card"><h2>提交完整目标</h2><p>填写占统一账户权益的百分比。Alpha 不能为负；永续正数做多、负数做空。未填写的产品目标为 0，提交会据此调仓。</p><div class="toolbar"><button id="refresh-contract">更新提交契约</button><label>筛选产品<input id="instrument-search" placeholder="产品名称 / Alpha / UM"></label></div><p id="contract-info"></p><div class="table-wrap" id="target-table"></div><div class="toolbar"><button id="target-prev">上一页</button><span id="target-page"></span><button id="target-next">下一页</button></div><label>信号 ID<input id="signal-id" maxlength="100"></label><div class="toolbar"><button id="preview" type="button">预览完整请求</button><button class="primary" id="send-signal">提交目标</button></div><p>接收成功不等于成交成功；后台立即取盘口模拟。每产品全成或零成交，深度不足请缩小下次目标。</p><pre id="request-preview" hidden></pre></div></section>
+<section id="api" class="pane"><div class="card"><h2>通过 API 提交</h2><p>网页与 API 使用同一个账户、序号和 10 秒间隔。平台密钥只放在 Authorization 中。</p><pre id="curl-example"></pre><button id="copy-api">复制当前完整请求</button><p>先在“提交目标”填写权重，再复制请求。请求包含当前完整币池；更换 ID 前先查询上一条回执。</p></div></section>
+<section id="history" class="pane"><div class="card"><h2>历史提交</h2><div class="table-wrap" id="signal-table"></div><div class="toolbar"><button id="history-prev">上一页</button><span id="history-page"></span><button id="history-next">下一页</button></div></div><div class="card" id="detail-panel" hidden><h2>目标与模拟结果</h2><div id="order-table"></div><details><summary>原始请求与固定计划</summary><pre id="signal-detail"></pre></details></div></section>
+<section id="fills" class="pane"><div class="card"><h2>成交记录</h2><div class="table-wrap" id="fill-table"></div><div class="toolbar"><button id="fills-prev">上一页</button><span id="fills-page"></span><button id="fills-next">下一页</button></div></div><div class="card"><h2>资金费与利息</h2><p>资金费正值为收入，负值为支出；利息正值为扣款，负值为更正返还。更正追加记录，保留原账本。</p><div class="table-wrap" id="settlement-table"></div><div class="toolbar"><button id="settlements-prev">上一页</button><span id="settlements-page"></span><button id="settlements-next">下一页</button></div></div></section>
+<section id="equity" class="pane"><div class="card"><h2>已发布小时权益</h2><p>严格使用小时边界之前的账本与该小时收盘；当前持仓参考估值不写入历史曲线。</p><div id="equity-chart"></div><div class="table-wrap" id="equity-table"></div></div></section>
+<dialog id="evidence-dialog"><form method="dialog"><button>关闭</button></form><p class="eyebrow">EXECUTION EVIDENCE</p><h2>单份执行盘口</h2><p id="book-description"></p><div id="book-metrics" class="metrics"></div><div id="book-chart" class="data-chart"></div><p id="book-coverage" class="data-notice"></p><div class="table-wrap" id="book-levels"></div><details><summary>证据原始 JSON / 哈希与来源</summary><pre id="evidence-json"></pre></details></dialog>
+</div>
+</main><footer>只模拟交易 · 不向交易所下单 · 正式规则就绪前不开放学生真实实验</footer>
+<script src="/web/data-center.js"></script><script src="/web/portal.js"></script></body></html>

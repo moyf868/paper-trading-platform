@@ -1,0 +1,57 @@
+{
+  "model": "data center / signal center / simulated execution",
+  "portals": {
+    "student": {
+      "primary_modules": [
+        "data",
+        "signals",
+        "execution"
+      ],
+      "screens": [
+        "data",
+        "signals",
+        "execution",
+        "signal-detail"
+      ],
+      "state_controls": [
+        "admission"
+      ],
+      "missing_targets": [],
+      "html_nesting_errors": [],
+      "unclosed_tags": [],
+      "duplicate_ids": false,
+      "script_syntax_ok": true,
+      "cross_role_links": false
+    },
+    "teacher": {
+      "primary_modules": [
+        "data",
+        "signals",
+        "execution"
+      ],
+      "screens": [
+        "data",
+        "signals",
+        "execution",
+        "account"
+      ],
+      "state_controls": [
+        "collection",
+        "teacher-admission",
+        "execution"
+      ],
+      "missing_targets": [],
+      "html_nesting_errors": [],
+      "unclosed_tags": [],
+      "duplicate_ids": false,
+      "script_syntax_ok": true,
+      "cross_role_links": false
+    }
+  },
+  "checked_local_links": 49,
+  "broken_links": [],
+  "backend_permissions": "design only, not implemented",
+  "browser_rendering": "not performed; no new browser attempt",
+  "document_revision_status": "historical; superseded for shared demo and themes",
+  "current_document_check": "shared-demo-theme-check.json"
+}

@@ -1,0 +1,126 @@
+{
+  "public_rules": {
+    "architecture": "public_market_official_rules_local_ledger",
+    "exchange_credentials_required": false,
+    "account_tier": "regular_user_no_BNB_discount",
+    "items": [
+      {
+        "kind": "um_fees",
+        "title": "USDT 永续普通用户费率",
+        "status": "verified",
+        "source": "https://www.binance.com/en/vip-institutional-services?tab=holder",
+        "captured_ms": 1796657103120,
+        "effective_ms": 1796657103120,
+        "valid_until_ms": 1799280000000,
+        "version": "3cb0090f3a4afe1a2ff24eb7ba6684ba6c8d14dd7d5b8c5b7a05808e687552b5",
+        "method": "public_page_observation",
+        "entries": 1
+      },
+      {
+        "kind": "um_brackets",
+        "title": "USDT 永续标准保证金档位",
+        "status": "verified",
+        "source": "https://www.binance.com/bapi/futures/v1/friendly/future/common/brackets",
+        "captured_ms": 1796657729692,
+        "effective_ms": 1796657729692,
+        "valid_until_ms": 1796744129692,
+        "version": "c3679aebab76cff7734f3278dcb0c9f750424f113e16362630eca2a306168478",
+        "method": "anonymous_get",
+        "entries": 939
+      },
+      {
+        "kind": "pm_collateral",
+        "title": "普通 PM 抵押资产与折扣表",
+        "status": "unavailable",
+        "reason": "PUBLIC_RULE_MISSING"
+      },
+      {
+        "kind": "pm_identities",
+        "title": "抵押资产链与合约身份",
+        "status": "unavailable",
+        "reason": "PUBLIC_RULE_MISSING"
+      },
+      {
+        "kind": "pm_indices",
+        "title": "PM 资产美元指数价格",
+        "status": "unavailable",
+        "reason": "PUBLIC_RULE_MISSING"
+      },
+      {
+        "kind": "pm_interest",
+        "title": "USDT 负余额历史日利率",
+        "status": "unavailable",
+        "reason": "PUBLIC_RULE_MISSING"
+      },
+      {
+        "kind": "pm_negative_limit",
+        "title": "USDT 最大负余额",
+        "status": "unavailable",
+        "reason": "PUBLIC_RULE_MISSING"
+      }
+    ]
+  },
+  "teacher_rules_match": true,
+  "checked_at": "2026-12-07T15:37:31.578843+00:00",
+  "public_origin": "https://43.246.198.211",
+  "release": "20261207T153052Z",
+  "tls_verified": true,
+  "secure_httponly_strict_cookie": true,
+  "other_student_denied": true,
+  "private_files_denied": true,
+  "foreign_origin_denied": true,
+  "teacher_settlement_matches": true,
+  "service": {
+    "mode": "live",
+    "status": "running",
+    "ready": true,
+    "enabled_markets": [
+      "alpha",
+      "um"
+    ],
+    "tradable_products": 236,
+    "unavailable_products": 577,
+    "pm_live_status": "blocked",
+    "pm_blockers": [
+      "PUBLIC_RULE_UNAVAILABLE:pm_collateral",
+      "PUBLIC_RULE_UNAVAILABLE:pm_identities",
+      "PUBLIC_RULE_UNAVAILABLE:pm_indices",
+      "PUBLIC_RULE_UNAVAILABLE:pm_interest",
+      "PUBLIC_RULE_UNAVAILABLE:pm_negative_limit",
+      "PM_MAXIMUM_NEGATIVE_RULE_UNVERIFIED",
+      "PM_END_TO_END_ACCEPTANCE_PENDING"
+    ],
+    "blockers": [],
+    "service_epoch": 6,
+    "server_time": "2026-12-07T15:37:24.639Z",
+    "synthetic": false
+  },
+  "local_tests_passed": 99,
+  "server_tests_passed": 99,
+  "new_tab_csrf_recovery": true,
+  "certificate_renewal_dry_run": "passed",
+  "real_students_imported": false,
+  "pm_full_trading_released": false,
+  "scope": "Public HTTPS auth/API; browser evidence recorded separately",
+  "browser_verification": {
+    "student": "qa/public-rules-student.jpg",
+    "teacher": "qa/public-rules-teacher.jpg",
+    "same_rules_visible": true,
+    "verified_scope": "Both real portals: open Data Center, view rule table and version links; no new browser-submitted signal this turn"
+  },
+  "latest_alpha_web": "real-alpha-web-1796658464733",
+  "latest_alpha_api": "real-alpha-api-1796658569504",
+  "public_bracket_coverage": {
+    "active_usdt_perpetuals": 522,
+    "covered": 522,
+    "missing": [],
+    "underlying_types": [
+      "COIN",
+      "INDEX",
+      "PREMARKET"
+    ],
+    "standard_fee_scope": "COIN only; INDEX/PREMARKET require separate verification"
+  },
+  "binance_credential_environment_file_removed": true,
+  "release_sha256": "19f85fe54d8b4a18576bbf9d3108500a50d590612f5ded33185ad47aad974996"
+}

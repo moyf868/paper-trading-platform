@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\96101\Desktop\Quant�γ���Ƶ\paper-trading-platform\qa\run_live_flow.py", line 20, in <module>
+    with httpx.Client(base_url=origin,timeout=20,trust_env=False,proxy=os.environ.get('PAPER_TEST_PROXY')) as client:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\96101\Desktop\Quant�γ���Ƶ\paper-trading-platform\.venv\Lib\site-packages\httpx\_client.py", line 686, in __init__
+    proxy_map = self._get_proxy_map(proxy, allow_env_proxies)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\96101\Desktop\Quant�γ���Ƶ\paper-trading-platform\.venv\Lib\site-packages\httpx\_client.py", line 250, in _get_proxy_map
+    proxy = Proxy(url=proxy) if isinstance(proxy, (str, URL)) else proxy
+            ^^^^^^^^^^^^^^^^
+  File "C:\Users\96101\Desktop\Quant�γ���Ƶ\paper-trading-platform\.venv\Lib\site-packages\httpx\_config.py", line 214, in __init__
+    raise ValueError(f"Unknown scheme for proxy URL {url!r}")
+ValueError: Unknown scheme for proxy URL URL('')

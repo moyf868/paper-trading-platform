@@ -1,0 +1,119 @@
+{
+  "health": {
+    "mode": "live",
+    "status": "running",
+    "ready": true,
+    "enabled_markets": [
+      "alpha",
+      "um"
+    ],
+    "tradable_products": 236,
+    "unavailable_products": 577,
+    "pm_live_status": "UM_SERVER_VALIDATION_PENDING",
+    "blockers": [],
+    "service_epoch": 2,
+    "server_time": "2026-12-07T08:13:04.824Z",
+    "synthetic": false
+  },
+  "markets": {
+    "alpha": {
+      "catalog_at": "2026-12-07T08:00:03.087Z",
+      "products": 291,
+      "evidence_hash": "0d937ad205873183e266c0ea159c8ad5a0f16afc47384c8cf009eff7fe8efb1f",
+      "errors": [],
+      "expected": 291,
+      "latest_hours": 291,
+      "observations_hash": "dcbfe8e1b3c2d098355c944cfd91314624b355005faea133c0fcc981642e359b",
+      "processed": 291,
+      "status": "complete",
+      "stored_hours": 291,
+      "collector_status": "complete",
+      "heartbeat_at": "2026-12-07T08:03:49.904Z"
+    },
+    "um": {
+      "catalog_at": "2026-12-07T08:00:58.125Z",
+      "products": 522,
+      "evidence_hash": "83cbc9cf2e9fe1e875d98083b035afda634e4ea105bc8fd1a32539b37046599e",
+      "errors": [],
+      "expected": 522,
+      "latest_hours": 522,
+      "processed": 522,
+      "status": "complete",
+      "stored_hours": 522,
+      "collector_status": "complete",
+      "heartbeat_at": "2026-12-07T08:03:49.904Z"
+    }
+  },
+  "stored_product_hours": 20320,
+  "cutoff_at": "2026-12-07T08:00:00.000Z",
+  "accounts_tested": [
+    "DEV001"
+  ],
+  "summary": {
+    "account_id": "DEV001",
+    "email": "student1@example.test",
+    "course_id": "dev-course",
+    "state": {
+      "cash": "9699.8794840334",
+      "fees": "0.03001205159666",
+      "funding": "0",
+      "initial_cash": "10000",
+      "positions": {
+        "BINANCE_ALPHA:ALPHA_1005USDT:SPOT": {
+          "average": "0.086363379356103007404124785257360241029728726450250209347096",
+          "quantity": "3474.742491"
+        }
+      },
+      "realized": "0"
+    },
+    "valuation": {
+      "equity": "9999.96213726774992",
+      "unrealized": "-0.00785068065341999999999999999999999999999999999999999999983866",
+      "net_pnl": "-0.03786273225008"
+    },
+    "valuation_at": "2026-12-07T08:00:00.000Z",
+    "valuation_stale": false,
+    "missing_valuations": [],
+    "negative_cash_debt": "0",
+    "intake": true,
+    "version": 3,
+    "last_sequence": 3
+  },
+  "signals": {
+    "items": [
+      {
+        "id": "ec32817b2725401ee64b3a4d6bb98e23",
+        "signal_id": "DEV001-a070e5b2-b351-4e2b-8bd4-13a3a9c37e56",
+        "account_id": "DEV001",
+        "sequence": 3,
+        "status": "completed",
+        "duplicate": false,
+        "received_at": "2026-12-07T08:07:34.989Z",
+        "source_channel": "web"
+      },
+      {
+        "id": "c36cf3b7e132b5a3b864f6eed2aacee6",
+        "signal_id": "real-alpha-api-1796630509255",
+        "account_id": "DEV001",
+        "sequence": 2,
+        "status": "completed",
+        "duplicate": false,
+        "received_at": "2026-12-07T08:01:50.032Z",
+        "source_channel": "api"
+      },
+      {
+        "id": "4a8b3c03576870f7082aa9a303dc70f8",
+        "signal_id": "real-alpha-web-1796630329261",
+        "account_id": "DEV001",
+        "sequence": 1,
+        "status": "completed",
+        "duplicate": false,
+        "received_at": "2026-12-07T07:58:50.756Z",
+        "source_channel": "web"
+      }
+    ]
+  },
+  "fill_count": 3,
+  "ui_signal_id": "DEV001-a070e5b2-b351-4e2b-8bd4-13a3a9c37e56",
+  "deployment_scope": "isolated server SQLite debug; no production student accounts"
+}
