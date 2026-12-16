@@ -1,0 +1,97 @@
+{
+  "contract": {
+    "synthetic": true,
+    "schema_version": "3",
+    "account_mode": "portfolio_margin",
+    "strategy_id": "combined-hourly",
+    "strategy_version": "code-v1",
+    "rule_version": "course-pm-v1",
+    "enabled_markets": ["alpha", "um"],
+    "data_snapshot_id": "hour-baseline-fixture",
+    "universe_version": "universe-baseline-fixture",
+    "data_cutoff_at": "2026-12-15T17:00:00.000Z",
+    "snapshot_published_at": "2026-12-15T17:02:00.000Z",
+    "next_allowed_at": "2026-12-15T16:05:10.000Z",
+    "minimum_interval_seconds": 10,
+    "max_validity_seconds": 3600,
+    "max_research_age_seconds": 4500,
+    "instruments": [
+      {
+        "id": "BINANCE_ALPHA:ALPHA_1005USDT:SPOT", "market": "alpha", "symbol": "ALPHA_1005USDT",
+        "base_asset": "ALPHA_1005", "step": "0.01", "zero_only": false,
+        "alpha_identity": {"alpha_id": "ALPHA_1005", "chain_id": "56", "contract_address": "fixture-1005", "symbol": "CAP", "cex_asset": "", "listed_cex": false}
+      },
+      {
+        "id": "BINANCE_ALPHA:ALPHA_2001USDT:SPOT", "market": "alpha", "symbol": "ALPHA_2001USDT",
+        "base_asset": "ALPHA_2001", "step": "0.01", "zero_only": false,
+        "alpha_identity": {"alpha_id": "ALPHA_2001", "chain_id": "56", "contract_address": "fixture-2001", "symbol": "JADE", "cex_asset": "", "listed_cex": false}
+      },
+      {
+        "id": "BINANCE_ALPHA:ALPHA_2002USDT:SPOT", "market": "alpha", "symbol": "ALPHA_2002USDT",
+        "base_asset": "ALPHA_2002", "step": "0.01", "zero_only": false,
+        "alpha_identity": {"alpha_id": "ALPHA_2002", "chain_id": "56", "contract_address": "fixture-2002", "symbol": "PINK", "cex_asset": "", "listed_cex": false}
+      },
+      {
+        "id": "BINANCE_ALPHA:ALPHA_2003USDT:SPOT", "market": "alpha", "symbol": "ALPHA_2003USDT",
+        "base_asset": "ALPHA_2003", "step": "0.01", "zero_only": false,
+        "alpha_identity": {"alpha_id": "ALPHA_2003", "chain_id": "56", "contract_address": "fixture-2003", "symbol": "AZURE", "cex_asset": "BLUE", "listed_cex": true}
+      },
+      {
+        "id": "BINANCE_ALPHA:ALPHA_2004USDT:SPOT", "market": "alpha", "symbol": "ALPHA_2004USDT",
+        "base_asset": "ALPHA_2004", "step": "0.01", "zero_only": false,
+        "alpha_identity": {"alpha_id": "ALPHA_2004", "chain_id": "56", "contract_address": "fixture-2004", "symbol": "RED", "cex_asset": "", "listed_cex": false}
+      },
+      {
+        "id": "BINANCE_ALPHA:ALPHA_2005USDT:SPOT", "market": "alpha", "symbol": "ALPHA_2005USDT",
+        "base_asset": "ALPHA_2005", "step": "0.01", "zero_only": true,
+        "alpha_identity": {"alpha_id": "ALPHA_2005", "chain_id": "1", "contract_address": "fixture-2005", "symbol": "GREY", "cex_asset": "", "listed_cex": false}
+      },
+      {"id": "BINANCE_UM:BLUEUSDT:PERP", "market": "um", "symbol": "BLUEUSDT", "base_asset": "BLUE", "step": "0.001", "zero_only": false},
+      {"id": "BINANCE_UM:REDUSDT:PERP", "market": "um", "symbol": "REDUSDT", "base_asset": "RED", "step": "0.001", "zero_only": false},
+      {"id": "BINANCE_UM:OLDUSDT:PERP", "market": "um", "symbol": "OLDUSDT", "base_asset": "OLD", "step": "0.001", "zero_only": false},
+      {"id": "BINANCE_UM:GREYUSDT:PERP", "market": "um", "symbol": "GREYUSDT", "base_asset": "GREY", "step": "0.001", "zero_only": true}
+    ]
+  },
+  "accounts": {
+    "DEV001": {
+      "account_id": "DEV001", "email": "student1@example.test", "intake": true, "last_sequence": 7, "version": 3,
+      "state": {
+        "initial_cash": "100", "cash": "81.56577694",
+        "positions": {
+          "BINANCE_ALPHA:ALPHA_1005USDT:SPOT": {"quantity": "2343.422306", "average": "0.009"},
+          "BINANCE_ALPHA:ALPHA_2003USDT:SPOT": {"quantity": "5", "average": "1"}
+        }
+      },
+      "valuation": {"equity": "110"}, "valuation_at": "2026-12-15T17:00:00.000Z",
+      "valuation_stale": false, "missing_valuations": []
+    },
+    "DEV002": {
+      "account_id": "DEV002", "email": "student2@example.test", "intake": true, "last_sequence": 11, "version": 4,
+      "state": {
+        "initial_cash": "100", "cash": "100",
+        "positions": {
+          "BINANCE_UM:BLUEUSDT:PERP": {"quantity": "-2", "average": "35"},
+          "BINANCE_UM:OLDUSDT:PERP": {"quantity": "-1", "average": "30"}
+        }
+      },
+      "valuation": {"equity": "110"}, "valuation_at": "2026-12-15T17:00:00.000Z",
+      "valuation_stale": false, "missing_valuations": []
+    }
+  },
+  "data": {
+    "synthetic": true, "server_time": "2026-12-15T17:05:00.000Z",
+    "latest_snapshot_id": "hour-baseline-fixture",
+    "instruments": [
+      {"id": "BINANCE_ALPHA:ALPHA_1005USDT:SPOT", "last_cutoff_ms": 1797354000000, "latest_reference_price": "0.01"},
+      {"id": "BINANCE_ALPHA:ALPHA_2001USDT:SPOT", "last_cutoff_ms": 1797354000000, "latest_reference_price": "2"},
+      {"id": "BINANCE_ALPHA:ALPHA_2002USDT:SPOT", "last_cutoff_ms": 1797354000000, "latest_reference_price": "3"},
+      {"id": "BINANCE_ALPHA:ALPHA_2003USDT:SPOT", "last_cutoff_ms": 1797354000000, "latest_reference_price": "1"},
+      {"id": "BINANCE_ALPHA:ALPHA_2004USDT:SPOT", "last_cutoff_ms": 1797354000000, "latest_reference_price": "10"},
+      {"id": "BINANCE_ALPHA:ALPHA_2005USDT:SPOT", "last_cutoff_ms": 1797354000000, "latest_reference_price": "1"},
+      {"id": "BINANCE_UM:BLUEUSDT:PERP", "last_cutoff_ms": 1797354000000, "latest_reference_price": "30"},
+      {"id": "BINANCE_UM:REDUSDT:PERP", "last_cutoff_ms": 1797354000000, "latest_reference_price": "10"},
+      {"id": "BINANCE_UM:OLDUSDT:PERP", "last_cutoff_ms": 1797354000000, "latest_reference_price": "30"},
+      {"id": "BINANCE_UM:GREYUSDT:PERP", "last_cutoff_ms": 1797354000000, "latest_reference_price": "1"}
+    ]
+  }
+}

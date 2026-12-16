@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import secrets
+import sqlite3
 from sqlalchemy import create_engine, event, String, Text, Integer, BigInteger, ForeignKey, UniqueConstraint, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 from sqlalchemy.types import TypeDecorator
@@ -186,6 +187,17 @@ class PMCheckpoint(Base):
     data: Mapped[dict] = mapped_column(Document)
 
 
+def is_sqlite_busy(exc):
+    """Recognize SQLite lock contention, including SQLAlchemy-wrapped errors."""
+    error = getattr(exc, "orig", exc)
+    if not isinstance(error, sqlite3.OperationalError):
+        return False
+    # Extended result codes (e.g. SQLITE_BUSY_SNAPSHOT) share the low byte.
+    code = getattr(error, "sqlite_errorcode", 0) & 0xff
+    return code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED) or str(error) in (
+        "database is locked", "database table is locked", "database is busy")
+
+
 class Database:
     def __init__(self, url):
         self.sqlite = url.startswith("sqlite")
@@ -217,6 +229,14 @@ class Database:
                     found = connection.exec_driver_sql(f"SELECT 1 FROM pg_trigger WHERE tgname='{table}_immutable'").first()
                     if not found:
                         connection.exec_driver_sql(f"CREATE TRIGGER {table}_immutable BEFORE UPDATE OR DELETE ON {table} FOR EACH ROW EXECUTE FUNCTION paper_append_only()")
+
+    @contextmanager
+    def read(self):
+        """Consistent WAL reads without reserving SQLite's single writer."""
+        with Session(self.engine, autoflush=False) as db:
+            if self.sqlite:
+                db.connection().exec_driver_sql("BEGIN")
+            yield db
 
     @contextmanager
     def transaction(self):

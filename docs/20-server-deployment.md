@@ -66,6 +66,6 @@ journalctl -u hkquant-paper-debug.service -n 100 --no-pager
 sudo systemctl restart hkquant-paper-debug.service
 ```
 
-重启不补做旧目标，也不会自动解除业务 `outage`。如果遇到异常盘口等故障，先核对数据和账本，再由 admin 在教师入口填写原因并恢复运行。不要删除数据库来清故障。
+重启不补做旧目标。可恢复的上游行情 `outage` 在真实快照新鲜且输入就绪后自动解除。失败后等 60 秒重试，连续 5 次失败才写入 `data/ops/market-fetch-alerts.json`，详见[行情重试与自动恢复](11-reliability-and-recovery.md#行情重试与自动恢复)。人工维护、异常盘口及账本或证据损坏仍须核对后由 admin 放行。不要删除数据库来清故障。
 
 本轮后台安装、采集、API 和浏览器验证均已实际执行；没有部署或启动实盘下单功能。

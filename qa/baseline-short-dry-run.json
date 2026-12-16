@@ -1,0 +1,117 @@
+{
+  "account_id": "DEV002",
+  "submitted": false,
+  "next_allowed_at": "2026-12-15T16:05:10.000Z",
+  "E0": "110",
+  "equity_source": "summary.valuation.equity",
+  "N": 2,
+  "scope": [
+    "BINANCE_UM:BLUEUSDT:PERP",
+    "BINANCE_UM:REDUSDT:PERP"
+  ],
+  "S": "90",
+  "initial_from_equity": false,
+  "size_formula": "sum(abs(short_quantity) * mark_close) before rebalance",
+  "initial_assumption": "S = E0 when there are no open shorts",
+  "weight_formula": "-S / (N * E0)",
+  "mapping": {
+    "basis": "alpha_identity.cex_asset or unique symbol vs um.base_asset",
+    "pairs": {
+      "BINANCE_ALPHA:ALPHA_2003USDT:SPOT": "BINANCE_UM:BLUEUSDT:PERP",
+      "BINANCE_ALPHA:ALPHA_2004USDT:SPOT": "BINANCE_UM:REDUSDT:PERP",
+      "BINANCE_ALPHA:ALPHA_2005USDT:SPOT": "BINANCE_UM:GREYUSDT:PERP"
+    },
+    "symbol_only": [
+      "BINANCE_ALPHA:ALPHA_2004USDT:SPOT",
+      "BINANCE_ALPHA:ALPHA_2005USDT:SPOT"
+    ],
+    "unresolved": {},
+    "zero_only": [
+      "BINANCE_ALPHA:ALPHA_2005USDT:SPOT",
+      "BINANCE_UM:GREYUSDT:PERP"
+    ]
+  },
+  "positions_and_targets": {
+    "BINANCE_UM:BLUEUSDT:PERP": {
+      "action": "rebalance_short",
+      "quantity": "-2",
+      "target_notional": "-45",
+      "reference_price": "30",
+      "current_notional": "-60"
+    },
+    "BINANCE_UM:OLDUSDT:PERP": {
+      "action": "exit_unpaired",
+      "quantity": "-1",
+      "target_notional": "0",
+      "reference_price": "30",
+      "current_notional": "-30"
+    },
+    "BINANCE_UM:REDUSDT:PERP": {
+      "action": "rebalance_short",
+      "quantity": "0",
+      "target_notional": "-45"
+    }
+  },
+  "blockers": [],
+  "signal": {
+    "schema_version": "3",
+    "account_id": "DEV002",
+    "account_mode": "portfolio_margin",
+    "strategy_id": "combined-hourly",
+    "strategy_version": "code-v1",
+    "rule_version": "course-pm-v1",
+    "data_snapshot_id": "hour-baseline-fixture",
+    "universe_version": "universe-baseline-fixture",
+    "data_cutoff_at": "2026-12-15T17:00:00.000Z",
+    "signal_id": "baseline-DEV002-12-1797354300000",
+    "sequence": 12,
+    "generated_at": "2026-12-15T17:05:00.000Z",
+    "valid_from": "2026-12-15T17:05:00.000Z",
+    "expires_at": "2026-12-15T17:15:00.000Z",
+    "status": "target",
+    "targets": [
+      {
+        "instrument_id": "BINANCE_ALPHA:ALPHA_1005USDT:SPOT",
+        "weight": "0"
+      },
+      {
+        "instrument_id": "BINANCE_ALPHA:ALPHA_2001USDT:SPOT",
+        "weight": "0"
+      },
+      {
+        "instrument_id": "BINANCE_ALPHA:ALPHA_2002USDT:SPOT",
+        "weight": "0"
+      },
+      {
+        "instrument_id": "BINANCE_ALPHA:ALPHA_2003USDT:SPOT",
+        "weight": "0"
+      },
+      {
+        "instrument_id": "BINANCE_ALPHA:ALPHA_2004USDT:SPOT",
+        "weight": "0"
+      },
+      {
+        "instrument_id": "BINANCE_ALPHA:ALPHA_2005USDT:SPOT",
+        "weight": "0"
+      },
+      {
+        "instrument_id": "BINANCE_UM:BLUEUSDT:PERP",
+        "weight": "-0.40909090909"
+      },
+      {
+        "instrument_id": "BINANCE_UM:GREYUSDT:PERP",
+        "weight": "0"
+      },
+      {
+        "instrument_id": "BINANCE_UM:OLDUSDT:PERP",
+        "weight": "0"
+      },
+      {
+        "instrument_id": "BINANCE_UM:REDUSDT:PERP",
+        "weight": "-0.40909090909"
+      }
+    ]
+  },
+  "dry_run": true,
+  "source": "fixture"
+}

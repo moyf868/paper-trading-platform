@@ -3,15 +3,17 @@ import json
 import os
 from pathlib import Path
 import secrets
+import threading
 import time
 from sqlalchemy import select
 from .api import create_app
 from .common import now_ms
-from .collector import sandbox_snapshot, collect_hour
+from .collector import sandbox_snapshot
 from .market import SandboxMarket, Binance
 from .service import TradingService, initial_state, key_hash
 from .storage import Database, EvidenceStore, Service, Account, Credential, Order, HourInput, MarketUniverse, Record
 from .live_collector import LiveCollector
+from .worker import run_worker
 
 
 def build(mode):
@@ -143,20 +145,10 @@ def main():
         uvicorn.run(create_app(service, origin=os.environ.get("PAPER_ORIGIN", f"http://127.0.0.1:{args.port}"), embedded_worker=args.command in ('sandbox','live-local'),
                               embedded_collector=args.command == 'live-local', local_http=args.command == 'live-local'), host=args.host, port=args.port, access_log=False)
     elif args.command == "worker":
-        while True:
-            try:
-                service.activate_ready()
-                if mode=='live':
-                    service.pm_runtime.tick()
-                service.run_once()
-            except Exception as exc:
-                from .common import Problem
-                if not isinstance(exc,Problem) or exc.code not in ('EXCHANGE_UNAVAILABLE','LIVE_INPUTS_NOT_READY'):
-                    service.trip(exc.code if isinstance(exc,Problem) else 'BACKGROUND_WORKER_FAILED')
-            time.sleep(.2)
+        run_worker(service, threading.Event())
     elif args.command in ("collect-hour", "collector"):
         if mode == 'live':
-            collector = LiveCollector(service.db, service.evidence, service.market)
+            collector = LiveCollector(service.db, service.evidence, service.market, on_fatal=service.trip)
             if args.command == 'collector':
                 collector.run(args.history_hours)
             else:
@@ -165,21 +157,14 @@ def main():
             return
         while True:
             cutoff = args.cutoff_ms or now_ms() // 3600000 * 3600000
-            if mode == "sandbox":
-                ident = sandbox_snapshot(service.db)
-                service.publish_equity(ident)
-                result = {"published": True, "snapshot_id": ident, "synthetic": True}
-            else:
-                result = collect_hour(service.db, service.evidence, service.market, cutoff)
+            ident = sandbox_snapshot(service.db)
+            service.publish_equity(ident)
+            result = {"published": True, "snapshot_id": ident, "synthetic": True}
             print(json.dumps(result), flush=True)
             if args.command == "collect-hour":
                 break
-            # Retry incomplete collection after a minute; refresh at every new hour.
-            last = cutoff
-            while now_ms() // 3600000 * 3600000 == last and result.get("published"):
+            while now_ms() // 3600000 * 3600000 == cutoff:
                 time.sleep(5)
-            if not result.get("published"):
-                time.sleep(30)
     elif args.command == "verify-evidence":
         references = set()
         with service.db.transaction() as db:

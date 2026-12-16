@@ -11,7 +11,8 @@ from .common import Problem, iso, strict_json, now_ms
 from .storage import Database, EvidenceStore, LoginSession, Credential, Record
 from .service import TradingService, key_hash
 from .market import Binance, SandboxMarket
-from .data_center import DataCenter, seed_sandbox_klines
+from .data_center import DataCenter
+from .worker import run_worker
 from typing import Literal
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,37 +33,6 @@ def create_app(service=None, origin=None, embedded_worker=False, embedded_collec
                       parsed_origin.hostname in ('127.0.0.1', 'localhost', '::1'))
     stop = threading.Event()
 
-    def worker():
-        last_hour = None
-        while not stop.is_set():
-            try:
-                if mode == 'live':
-                    service.activate_ready()
-                    service.pm_runtime.tick()
-                    with service.db.transaction() as db:
-                        snapshot = service.latest(db)
-                        snapshot_id = snapshot.id if snapshot else None
-                    if snapshot_id and snapshot_id != last_hour:
-                        service.publish_equity(snapshot_id)
-                        last_hour = snapshot_id
-                    service.run_once()
-                    stop.wait(.2)
-                    continue
-                current_hour = service.clock() // 3600000
-                if current_hour != last_hour:
-                    from .collector import sandbox_snapshot
-                    snapshot_id = sandbox_snapshot(service.db, service.clock)
-                    seed_sandbox_klines(service.db, service.clock)
-                    service.publish_equity(snapshot_id)
-                    last_hour = current_hour
-                service.run_once()
-            except Problem as exc:
-                if exc.status==503 and exc.code not in ('EXCHANGE_UNAVAILABLE','LIVE_INPUTS_NOT_READY'):
-                    service.trip(exc.code)
-            except Exception:
-                service.trip('BACKGROUND_WORKER_FAILED')
-            stop.wait(.2)
-
     @asynccontextmanager
     async def lifespan(app):
         thread = None
@@ -70,13 +40,14 @@ def create_app(service=None, origin=None, embedded_worker=False, embedded_collec
         if embedded_worker:
             if mode == 'sandbox':
                 service.restart_boundary()
-            thread = threading.Thread(target=worker, daemon=True)
+            thread = threading.Thread(target=run_worker, args=(service, stop), kwargs={'embedded': True}, daemon=True)
             thread.start()
         if embedded_collector:
             if mode != 'live':
                 raise RuntimeError('Real collector requires a live database')
             from .live_collector import LiveCollector
-            collector = LiveCollector(service.db, service.evidence, service.market, stop=stop)
+            collector = LiveCollector(service.db, service.evidence, service.market, service.clock,
+                                      stop=stop, on_fatal=service.trip)
             collection_thread = threading.Thread(target=collector.run, daemon=True)
             collection_thread.start()
         yield

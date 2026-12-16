@@ -3,10 +3,11 @@ import hashlib
 import secrets
 from sqlalchemy import select
 from .common import Problem, now_ms, iso, timestamp, dec, fmt, digest, decimal_context
-from .storage import Account, Credential, Service, Snapshot, Signal, Job, Order, Ledger, Consumption, Record, PMCheckpoint
+from .storage import Account, Credential, Service, Snapshot, Signal, Job, Order, Ledger, Consumption, Record, PMCheckpoint, is_sqlite_busy
 from .protocol import parse, validate_new, STRATEGY
 from .domain import walk, trade, target_quantity, valuation, validate_book, funding_amount
 from .pm import check_trade as pm_check_trade, debt_transition, interest_charge
+from .market_recovery import MarketFetch, RECOVERABLE_MARKET_ERRORS
 
 
 def key_hash(key):
@@ -22,6 +23,7 @@ class TradingService:
         if mode == 'live' and getattr(market, 'synthetic', False):
             raise Problem('SYNTHETIC_SOURCE_FORBIDDEN', 503)
         self.db, self.evidence, self.market, self.mode, self.clock = database, evidence, market, mode, clock
+        self.fetches = MarketFetch(database, evidence)
         from .pm_runtime import PMRuntime
         self.pm_runtime = PMRuntime(self)
 
@@ -36,7 +38,9 @@ class TradingService:
         return state
 
     def live_blockers(self, db):
-        snapshot = self.latest(db)
+        return self._snapshot_blockers(self.latest(db))
+
+    def _snapshot_blockers(self, snapshot):
         if not snapshot or snapshot.data.get('synthetic') is not False or not 0 <= self.clock()-snapshot.cutoff_ms <= 4500000:
             return ['RESEARCH_SNAPSHOT_MISSING_OR_STALE']
         if not any(i.get('fee_rule') and not i.get('zero_only') for i in snapshot.data['instruments'].values()):
@@ -44,15 +48,29 @@ class TradingService:
         return []
 
     def activate_ready(self):
-        """Initial startup only. Never resumes an operator/system outage."""
+        """Reconcile startup and old upstream outages under the service lock."""
         if self.mode != 'live':
             return
         with self.db.transaction() as db:
             state = self.db.lock(db)
+            if state.mode != self.mode:
+                return
             if state.status == 'not_ready' and not self.live_blockers(db):
                 state.status, state.reason = 'running', 'verified_inputs_ready; see product-specific readiness'
                 db.add(Record(id=secrets.token_hex(16), kind='service_audit', created_ms=self.clock(),
                               data={'actor':'startup', 'status':'running', 'reason':state.reason, 'epoch':state.epoch}))
+            elif (state.status == 'outage' and state.reason in RECOVERABLE_MARKET_ERRORS
+                  and not self.live_blockers(db) and not self._operator_outage(db, state)):
+                self._set_status(db, state, 'system/auto_resume', 'running', 'inputs_ready_after_' + state.reason)
+
+    @staticmethod
+    def _operator_outage(db, state):
+        # Legacy rows may have no audit. Restarts increment the epoch without
+        # replacing the outage, so use the latest matching status transition.
+        audits = db.scalars(select(Record.data).where(Record.kind == 'service_audit'))
+        last = max(audits, key=lambda row: row['epoch'], default=None)
+        return (last is not None and last['status'] == 'outage' and last['reason'] == state.reason
+                and last['actor'] != 'system')
 
     def readable(self, db):
         """Allow inspecting collected live inputs before trading is ready."""
@@ -65,25 +83,36 @@ class TradingService:
         return db.scalar(select(Snapshot).order_by(Snapshot.cutoff_ms.desc(), Snapshot.published_ms.desc()).limit(1))
 
     def readiness(self):
-        with self.db.transaction() as db:
-            state = self.db.lock(db)
-            snapshot = self.latest(db)
-            blockers = []
-            if self.mode != "sandbox":
-                blockers += self.live_blockers(db)
-            if not snapshot or self.clock() - snapshot.cutoff_ms > 4500000:
-                blockers.append("RESEARCH_SNAPSHOT_MISSING_OR_STALE")
-            if state.status != "running":
-                blockers.append("SERVICE_" + state.status.upper())
-            products = snapshot.data['instruments'].values() if snapshot else []
-            return {"mode": self.mode, "status": state.status, "ready": not blockers,
-                    'enabled_markets': snapshot.data.get('enabled_markets', ['alpha','um']) if snapshot else list(getattr(self.market,'enabled_markets',[])),
-                    'tradable_products': sum(not i.get('zero_only', False) for i in products),
-                    'unavailable_products': sum(bool(i.get('zero_only')) for i in products),
-                    'pm_live_status': ('blocked' if self.market.pm_blockers() else 'course_fixed_profile') if self.mode=='live' and hasattr(self.market,'pm_blockers') else 'sandbox',
-                    'pm_blockers': self.market.pm_blockers() if self.mode=='live' and hasattr(self.market,'pm_blockers') else [],
-                    "blockers": blockers, "service_epoch": state.epoch, "server_time": iso(self.clock()),
+        try:
+            with self.db.read() as db:
+                state = db.get(Service, 1)
+                snapshot = self.latest(db)
+        except Exception as exc:
+            if not is_sqlite_busy(exc):
+                raise
+            # A failed probe says nothing about the durable service state.
+            return {"mode": self.mode, "status": "unknown", "ready": False,
+                    "blockers": ["DATABASE_BUSY"], "server_time": iso(self.clock()),
                     "synthetic": self.mode == "sandbox"}
+
+        blockers = []
+        if self.mode == "live":
+            blockers = self._snapshot_blockers(snapshot)
+        elif not snapshot or self.clock() - snapshot.cutoff_ms > 4500000:
+            blockers.append("RESEARCH_SNAPSHOT_MISSING_OR_STALE")
+        if state.status != "running":
+            blockers.append("SERVICE_" + state.status.upper())
+        products = snapshot.data['instruments'].values() if snapshot else []
+        check_pm = self.mode == 'live' and hasattr(self.market, 'pm_blockers')
+        pm_blockers = self.market.pm_blockers() if check_pm else []
+        return {"mode": self.mode, "status": state.status, "ready": not blockers,
+                'enabled_markets': snapshot.data.get('enabled_markets', ['alpha','um']) if snapshot else list(getattr(self.market,'enabled_markets',[])),
+                'tradable_products': sum(not i.get('zero_only', False) for i in products),
+                'unavailable_products': sum(bool(i.get('zero_only')) for i in products),
+                'pm_live_status': ('blocked' if pm_blockers else 'course_fixed_profile') if check_pm else 'sandbox',
+                'pm_blockers': pm_blockers,
+                "blockers": blockers, "service_epoch": state.epoch, "server_time": iso(self.clock()),
+                "synthetic": self.mode == "sandbox"}
 
     def authenticate_key(self, key, email=None):
         if not isinstance(key, str) or len(key) > 200:
@@ -188,15 +217,23 @@ class TradingService:
             state = self.db.lock(db)
             if status == "running" and self.mode != "sandbox" and self.live_blockers(db):
                 raise Problem('LIVE_INPUTS_NOT_READY', 503, blockers=self.live_blockers(db))
-            if state.status != status:
-                state.epoch += 1
-                state.status, state.reason = status, reason
-                for job in db.scalars(select(Job).where(Job.status.in_(["pending", "running"]))):
-                    job.status = "aborted"
-                    db.get(Signal, job.id).status = "aborted"
-                db.add(Record(id=secrets.token_hex(16), kind="service_audit", created_ms=self.clock(),
-                              data={"actor": principal["email"], "status": status, "reason": reason, "epoch": state.epoch}))
+            # Allow maintenance or a fatal fault to take over a recoverable
+            # outage before the worker has had a chance to resume it.
+            takeover = (status == state.status == 'outage' and state.reason in RECOVERABLE_MARKET_ERRORS
+                        and not self._operator_outage(db, state)
+                        and (principal['email'] != 'system' or reason not in RECOVERABLE_MARKET_ERRORS))
+            if state.status != status or takeover:
+                self._set_status(db, state, principal['email'], status, reason)
             return {"status": state.status, "service_epoch": state.epoch}
+
+    def _set_status(self, db, state, actor, status, reason):
+        state.epoch += 1
+        state.status, state.reason = status, reason
+        for job in db.scalars(select(Job).where(Job.status.in_(["pending", "running"]))):
+            job.status = "aborted"
+            db.get(Signal, job.id).status = "aborted"
+        db.add(Record(id=secrets.token_hex(16), kind="service_audit", created_ms=self.clock(),
+                      data={"actor": actor, "status": status, "reason": reason, "epoch": state.epoch}))
 
     def trip(self, reason):
         return self.set_status({"role": "admin", "email": "system"}, "outage", reason)
@@ -265,7 +302,8 @@ class TradingService:
         try:
             self.execute(claimed)
         except Problem as error:
-            if error.status == 503 and error.code != "EXCHANGE_UNAVAILABLE":
+            if (error.status == 503 and error.code not in RECOVERABLE_MARKET_ERRORS
+                    and error.code not in ('EXCHANGE_UNAVAILABLE', 'MARKET_FETCH_COOLDOWN')):
                 self.trip(error.code)
             elif error.code == "EXECUTION_FENCED":
                 with self.db.transaction() as db:
@@ -282,8 +320,10 @@ class TradingService:
                         job.status = "failed"
                         job.plan = {**job.plan, "failure": error.code.lower()}
                         db.get(Signal, job.id).status = "failed"
-        except Exception:
-            self.trip("EXECUTION_INTERNAL_ERROR")
+        except Exception as exc:
+            # Leave a busy job fenced for expiry. Its quotes must never be replayed.
+            if not is_sqlite_busy(exc):
+                self.trip("EXECUTION_INTERNAL_ERROR")
             raise
         return True
 
@@ -295,7 +335,8 @@ class TradingService:
         books, prices, fees = {}, {}, {}
         context = None
         if self.mode == 'live' and any(instruments[i]['market']=='um' for i in needed):
-            bundle, marks = self.market.pm_context(instruments, self.evidence)
+            bundle, marks = self.fetches.fetch('execution.pm_context', self.clock,
+                                              lambda: self.market.pm_context(instruments, self.evidence))
             context = {'bundle': bundle, 'marks': marks}
         claimed['pm_context'] = context
         # Resolve all rules BEFORE acquiring the single execution book per product.
@@ -307,7 +348,8 @@ class TradingService:
             if ident not in instruments:
                 raise Problem("DELISTED_EXECUTION_RULE_MISSING", 503)
             try:
-                books[ident] = self.market.book(instruments[ident])  # exactly once, never retried
+                books[ident] = self.fetches.fetch('book.' + ident, self.clock,
+                                                 lambda: self.market.book(instruments[ident]))
             except Problem as exc:
                 if hasattr(exc, 'rejected_book'):
                     self.save_rejected_book(claimed, instruments[ident], exc.rejected_book, fees[ident], exc.code)

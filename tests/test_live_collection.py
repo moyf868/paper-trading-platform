@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, func
 from paper.common import Problem, digest
 from paper.market import Binance
-from paper.live_collector import LiveCollector, HOUR
+from paper.live_collector import LiveCollector, HOUR, missing_ranges
 from paper.storage import Database, EvidenceStore, HourInput, Snapshot, Account, Credential, CollectionRun
 from paper.service import TradingService, initial_state, key_hash
 from paper.api import create_app
@@ -72,13 +72,18 @@ def test_real_collection_is_idempotent_and_resumes_after_restart(live_env):
     with service.db.transaction() as db:
         assert db.scalar(select(func.count()).select_from(Snapshot)) == 1
     service.clock = lambda: cutoff+HOUR+1000
-    LiveCollector(service.db, service.evidence, source, service.clock).collect(cutoff+HOUR, 24)
+    second = LiveCollector(service.db, service.evidence, source, service.clock).collect(cutoff+HOUR, 24)
     assert all(end-start == HOUR for _, start, end in source.calls[-2:])
     source.restricted = True
     service.clock = lambda: cutoff+HOUR+2000
-    LiveCollector(service.db, service.evidence, source, service.clock).collect(cutoff+HOUR, 24)
+    assert LiveCollector(service.db, service.evidence, source, service.clock).collect(cutoff+HOUR, 24) == second
     view = DataCenter(service).summary(user)
     assert view['markets']['um']['latest_hours'] == 1
+    assert 'error' not in view['markets']['um']
+    service.clock = lambda: cutoff+2*HOUR+1000
+    LiveCollector(service.db, service.evidence, source, service.clock).collect(cutoff+2*HOUR, 24)
+    view = DataCenter(service).summary(user)
+    assert view['markets']['um']['latest_hours'] == 0
     assert view['markets']['um']['error'] == 'BINANCE_LOCATION_RESTRICTED'
 
 
@@ -118,6 +123,14 @@ def test_holes_are_not_filled_and_missing_marks_are_not_substituted(live_env):
     assert c.collect(cutoff, 3)['published']
     with service.db.transaction() as db:
         assert db.scalar(select(func.count()).select_from(HourInput)) == 6
+
+
+def test_backfill_requests_only_missing_ranges_up_to_499_hours():
+    stored = {HOUR, 502 * HOUR, 504 * HOUR}
+    assert list(missing_ranges(0, 505 * HOUR, stored)) == [
+        (HOUR, 500 * HOUR), (500 * HOUR, 501 * HOUR),
+        (502 * HOUR, 503 * HOUR), (504 * HOUR, 505 * HOUR),
+    ]
 
 
 def test_range_adapter_keeps_all_exchange_fields_and_rejects_open_or_duplicate_bars():
