@@ -1,11 +1,15 @@
-from contextlib import contextmanager
+from collections import deque
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 import gzip
 import hashlib
 import json
+import logging
 import os
 import secrets
 import sqlite3
+import threading
+import time
 from sqlalchemy import create_engine, event, String, Text, Integer, BigInteger, ForeignKey, UniqueConstraint, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 from sqlalchemy.types import TypeDecorator
@@ -171,12 +175,16 @@ class HourInput(Base):
 class CollectionRun(Base):
     """Mutable progress, never used as immutable pricing or execution evidence."""
     __tablename__ = 'collection_runs'
+    LEASE_MS = 120_000
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     cutoff_ms: Mapped[int] = mapped_column(BigInteger, index=True)
     started_ms: Mapped[int] = mapped_column(BigInteger)
     updated_ms: Mapped[int] = mapped_column(BigInteger, index=True)
     status: Mapped[str] = mapped_column(String(30))
     data: Mapped[dict] = mapped_column(Document)
+
+    def lease_expired(self, now):
+        return now - max(self.started_ms, self.updated_ms) > self.LEASE_MS
 
 
 class PMCheckpoint(Base):
@@ -194,19 +202,24 @@ def is_sqlite_busy(exc):
         return False
     # Extended result codes (e.g. SQLITE_BUSY_SNAPSHOT) share the low byte.
     code = getattr(error, "sqlite_errorcode", 0) & 0xff
-    return code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED) or str(error) in (
-        "database is locked", "database table is locked", "database is busy")
+    return code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED) or str(error).partition(':')[0].lower() in (
+        "database is locked", "database table is locked", "database schema is locked", "database is busy")
 
 
 class Database:
     def __init__(self, url):
         self.sqlite = url.startswith("sqlite")
+        self._writer = None
         self.engine = create_engine(url, pool_pre_ping=True, connect_args={"timeout": 30, "check_same_thread": False} if self.sqlite else {})
         if self.sqlite:
+            self._write_queue = deque()
+            self._turn_changed = threading.Condition()
+
             @event.listens_for(self.engine, "connect")
             def pragmas(connection, record):
                 connection.execute("PRAGMA foreign_keys=ON")
-                connection.execute("PRAGMA journal_mode=WAL")
+                if connection.execute("PRAGMA journal_mode").fetchone()[0] != 'wal':
+                    connection.execute("PRAGMA journal_mode=WAL")
                 connection.execute("PRAGMA synchronous=FULL")
 
     def initialize(self, mode):
@@ -238,17 +251,69 @@ class Database:
                 db.connection().exec_driver_sql("BEGIN")
             yield db
 
+    def sqlite_writer(self):
+        """Best-effort attribution for the embedded worker and collector only."""
+        writer = self._writer
+        if writer is None:
+            return 'unobserved'
+        operation, started = writer
+        return f'{operation} held_ms={int((time.monotonic() - started) * 1000)}'
+
     @contextmanager
-    def transaction(self):
-        with Session(self.engine, expire_on_commit=False) as db:
+    def _sqlite_write_turn(self):
+        """Keep consecutive funding commits from passing a queued collector."""
+        ticket = object()
+        with self._turn_changed:
+            self._write_queue.append(ticket)
+        try:
+            with self._turn_changed:
+                if not self._turn_changed.wait_for(lambda: self._write_queue[0] is ticket, timeout=10):
+                    raise Problem('DATABASE_BUSY', 503)
+            yield
+        finally:
+            with self._turn_changed:
+                self._write_queue.remove(ticket)
+                self._turn_changed.notify_all()
+
+    @contextmanager
+    def transaction(self, *, busy_timeout_ms=None, operation='other', serialize_with_funding=False):
+        # Keep the connection checked out until its per-operation timeout is
+        # restored. The ordinary execution path retains its original timeout.
+        bounded = self.sqlite and busy_timeout_ms is not None
+        queued = self.sqlite and (operation == 'apply_funding' or serialize_with_funding)
+        # Wait before checking out a connection. Hold the turn through commit
+        # or rollback, never across market calls, evidence I/O or backoff.
+        with (
+            self._sqlite_write_turn() if queued else nullcontext(),
+            self.engine.connect() if bounded else nullcontext(self.engine) as connection,
+            Session(connection, expire_on_commit=False) as db,
+        ):
+            previous = None
+            writer = None
             try:
                 if self.sqlite:
+                    if bounded:
+                        driver = connection.connection.driver_connection
+                        previous = driver.execute("PRAGMA busy_timeout").fetchone()[0]
+                        driver.execute(f"PRAGMA busy_timeout={min(previous, busy_timeout_ms)}")
                     db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+                    writer = self._writer = (operation, time.monotonic())
                 yield db
                 db.commit()
             except BaseException:
                 db.rollback()
                 raise
+            finally:
+                if writer is not None:
+                    # A new writer may already have acquired the lock after commit.
+                    if self._writer is writer:
+                        self._writer = None
+                    elapsed = time.monotonic() - writer[1]
+                    if elapsed >= 1:
+                        logging.getLogger(__name__).warning(
+                            'Long SQLite write transaction (operation=%s, held_ms=%d)', operation, elapsed * 1000)
+                if previous is not None and not connection.invalidated:
+                    driver.execute(f"PRAGMA busy_timeout={previous}")
 
     def lock(self, db):
         return db.scalar(select(Service).where(Service.id == 1).with_for_update())

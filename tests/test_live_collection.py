@@ -174,11 +174,16 @@ def test_collector_lease_prevents_duplicate_workers_and_fences_old_run(live_env)
     c = LiveCollector(service.db, service.evidence, source, service.clock)
     with pytest.raises(Problem, match='COLLECTOR_ALREADY_RUNNING'):
         c.collect(cutoff, 1)
+    c.clock = lambda: service.clock()+120000
+    with pytest.raises(Problem, match='COLLECTOR_ALREADY_RUNNING'):
+        c.collect(cutoff, 1)
     assert not source.calls
     c.clock = lambda: service.clock()+120001
     assert c.collect(cutoff, 1)['published']
     with service.db.transaction() as db:
-        assert db.get(CollectionRun, 'old').status == 'interrupted'
+        old = db.get(CollectionRun, 'old')
+        assert old.status == 'interrupted' and old.updated_ms == c.clock()
+        assert old.data['last_heartbeat_ms'] == service.clock()
     with pytest.raises(Problem, match='COLLECTOR_FENCED'):
         c.progress('old', {})
 

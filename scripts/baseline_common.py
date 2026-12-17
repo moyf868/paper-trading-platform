@@ -2,12 +2,13 @@
 import argparse
 from collections import defaultdict
 from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_CEILING, ROUND_DOWN
+from decimal import Decimal, ROUND_DOWN, ROUND_UP
 import json
 import os
 from pathlib import Path
 import re
 import sys
+import time
 
 from paper.common import Problem, dec, decimal_context, fmt, iso, timestamp
 from paper.domain import target_quantity, valuation
@@ -16,6 +17,9 @@ from paper.protocol import parse
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://43.246.198.211"
 WEIGHT_UNIT = Decimal("0.000000000001")
+HOUR_MS = 3_600_000
+MARKET_ATTEMPTS = 5
+MARKET_WAIT_SECONDS = 60
 SIGNAL_FIELDS = (
     "schema_version", "account_id", "account_mode", "strategy_id", "strategy_version",
     "rule_version", "data_snapshot_id", "universe_version", "data_cutoff_at",
@@ -98,7 +102,10 @@ class Portfolio:
     prices: dict[str, Decimal]
     equity: Decimal
     cash: Decimal
+    state: dict = field(repr=False)
     preview_books: dict[str, dict] = field(default_factory=dict)
+    # Optional same-hour quotes for estimating new orders without a live book.
+    buy_references: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -108,16 +115,29 @@ class Plan:
     goals: dict[str, tuple[str, Decimal]] = field(default_factory=dict)
     metrics: dict = field(default_factory=dict)
     blockers: list[str] = field(default_factory=list)
+    # A hold can use a sampled price and the corresponding marked equity.
+    hold_basis: dict[str, tuple[Decimal, Decimal]] = field(default_factory=dict)
+    full_depth: set[str] = field(default_factory=set)
+    # Sampled price, equity and signed lot delta that passed the minimum check.
+    checked_adjustments: dict[str, tuple[Decimal, Decimal, Decimal]] = field(default_factory=dict)
 
 
 def portfolio(contract, summary, data):
     cutoff = timestamp(contract["data_cutoff_at"])
-    if (data["latest_snapshot_id"] != contract["data_snapshot_id"]
-            or summary["valuation_at"] != contract["data_cutoff_at"]
-            or summary["last_sequence"] != contract["last_sequence"]):
+    now = timestamp(data["server_time"])
+    if now < cutoff or now < timestamp(contract["snapshot_published_at"]):
+        raise Problem("INVALID_SNAPSHOT_TIME")
+    if summary["last_sequence"] != contract["last_sequence"]:
         raise Problem("SNAPSHOT_OR_SEQUENCE_CHANGED")
-    if summary["valuation_stale"] or not summary["valuation"] or summary.get("missing_valuations"):
-        raise Problem("VALUATION_UNAVAILABLE")
+    # The previous snapshot may still be valid for 75 minutes while the live
+    # catalog already contains some (or even all) of the new hourly closes.
+    if data.get("research_ready") is False or cutoff // HOUR_MS < now // HOUR_MS:
+        raise Problem("RESEARCH_NOT_READY")
+    if now - cutoff > 1000 * contract["max_research_age_seconds"]:
+        raise Problem("INVALID_SNAPSHOT_TIME")
+    if (data["latest_snapshot_id"] != contract["data_snapshot_id"]
+            or summary["valuation_at"] != contract["data_cutoff_at"]):
+        raise Problem("SNAPSHOT_OR_SEQUENCE_CHANGED")
     products = {p["id"]: p for p in contract["instruments"]}
     markets = {p["market"] for p in products.values() if not p.get("delisted")}
     if (set(contract["enabled_markets"]) != {"alpha", "um"} or markets != {"alpha", "um"}
@@ -128,14 +148,18 @@ def portfolio(contract, summary, data):
     if not quantities.keys() <= products.keys():
         raise Problem("HELD_PRODUCT_MISSING_FROM_CONTRACT")
     quotes = {p["id"]: p for p in data["instruments"]}
+    missing = set(summary.get("missing_valuations") or ())
     prices = {}
     for ident in quantities:
         quote = quotes.get(ident, {})
-        if quote.get("last_cutoff_ms") != cutoff or not quote.get("latest_reference_price"):
+        if (quote.get("last_cutoff_ms") != cutoff or not quote.get("latest_reference_price")
+                or ident in missing):
             raise Problem("HELD_PRICE_MISSING_OR_WRONG_HOUR")
         prices[ident] = dec(quote["latest_reference_price"])
         if prices[ident] <= 0:
             raise Problem("INVALID_PRICE")
+    if summary["valuation_stale"] or not summary["valuation"] or missing:
+        raise Problem("VALUATION_UNAVAILABLE")
     equity = dec(summary["valuation"]["equity"])
     if equity <= 0:
         raise Problem("INVALID_EQUITY")
@@ -143,7 +167,24 @@ def portfolio(contract, summary, data):
         check = valuation(state, products, {i: fmt(p) for i, p in prices.items()})
         if dec(check["equity"]) != equity:
             raise Problem("INCONSISTENT_ACCOUNT_VALUATION")
-    return Portfolio(products, classify(products), quantities, prices, equity, dec(state["cash"]))
+    buy_references = {i: row["latest_reference_price"] for i, row in quotes.items()
+                      if i not in quantities and row.get("last_cutoff_ms") == cutoff
+                      and row.get("latest_reference_price")}
+    return Portfolio(products, classify(products), quantities, prices, equity, dec(state["cash"]),
+                     state=state, buy_references=buy_references)
+
+
+def target_weight(amount, equity, *, hold=False):
+    # Round holds away from zero so neither side loses a lot when the target is truncated.
+    rounding = ROUND_UP if hold else ROUND_DOWN
+    return (amount / equity).quantize(WEIGHT_UNIT, rounding=rounding)
+
+
+def projected_delta(quantity, equity, weight, price, step):
+    # TradingService rounds the target first and then the change from the
+    # actual position, which may contain a fractional lot after fees.
+    projected = target_quantity(equity, weight, price, step)
+    return ((projected - quantity) / step).to_integral_value(rounding=ROUND_DOWN) * step
 
 
 def targets(book, plan):
@@ -157,29 +198,31 @@ def targets(book, plan):
             if quantity:
                 plan.blockers.append(f"held_product_not_ready:{ident}")
             action, amount = "required_zero", Decimal(0)
-        # Never round a held integral lot down by one step at the reference price.
-        rounding = ROUND_CEILING if action == "hold" else ROUND_DOWN
-        weight = (amount / book.equity).quantize(WEIGHT_UNIT, rounding=rounding)
+        price, equity = plan.hold_basis.get(ident, (book.prices.get(ident), book.equity))
+        weight = target_weight(amount, equity, hold=action == "hold")
         if amount and not weight:
             raise Problem("WEIGHT_BELOW_PROTOCOL_PRECISION")
         rows.append({"instrument_id": ident, "weight": fmt(weight)})
+        if ident in plan.checked_adjustments:
+            mid, preview_equity, expected = plan.checked_adjustments[ident]
+            if projected_delta(quantity, preview_equity, weight, mid, dec(product["step"])) != expected:
+                plan.blockers.append(f"adjustment_delta_changed:{ident}")
         if amount or quantity:
             details[ident] = {"action": action, "quantity": fmt(quantity),
                               "target_notional": fmt(amount.quantize(WEIGHT_UNIT))}
             if quantity:
-                details[ident].update(reference_price=fmt(book.prices[ident]),
-                                      current_notional=fmt(quantity * book.prices[ident]))
+                details[ident].update(reference_price=fmt(price), current_notional=fmt(quantity * price))
+            if ident in plan.hold_basis:
+                details[ident].update(reference_equity=fmt(equity), reference_source="preview_midpoint")
             if action == "hold":
-                step = dec(product["step"])
-                projected = target_quantity(book.equity, weight, book.prices[ident], step)
-                lots = ((projected - quantity) / step).to_integral_value(rounding=ROUND_DOWN)
-                details[ident]["estimated_delta_at_reference"] = fmt(lots * step)
-                if lots:
+                delta = projected_delta(quantity, equity, weight, price, dec(product["step"]))
+                details[ident]["estimated_delta_at_reference"] = fmt(delta)
+                if delta:
                     plan.blockers.append(f"hold_rounding_changes_lots:{ident}")
     return rows, details
 
 
-def screen_books(products, *, new_buys=()) -> tuple[dict[str, dict], dict[str, str]]:
+def screen_books(products, *, full_depth=()) -> tuple[dict[str, dict], dict[str, str]]:
     """Recheck only rejected quotes after the first pass, using anonymous public data."""
     from paper.market import Binance
 
@@ -192,8 +235,7 @@ def screen_books(products, *, new_buys=()) -> tuple[dict[str, dict], dict[str, s
         rejected = {}
         for ident in ids:
             try:
-                # Use execution depth for new spot buys, still one request per valid book.
-                limit = 1000 if ident in new_buys else 5
+                limit = 1000 if ident in full_depth else 5
                 books[ident] = market.book(products[ident], limit=limit)
             except Problem as exc:
                 if exc.code not in {"CROSSED_BOOK", "EMPTY_BOOK", "INVALID_BOOK", "STALE_BOOK"}:
@@ -213,18 +255,14 @@ def build_report(account, email, strategy, contract, summary, data, *, preflight
     if (contract["account_id"] != account or summary["account_id"] != account
             or summary["email"] != email):
         raise Problem("WRONG_STUDENT")
-    now = timestamp(data["server_time"])
-    age = now - timestamp(contract["data_cutoff_at"])
-    if (not 0 <= age <= 1000 * contract["max_research_age_seconds"]
-            or now < timestamp(contract["snapshot_published_at"])):
-        raise Problem("INVALID_SNAPSHOT_TIME")
     book = portfolio(contract, summary, data)
+    now = timestamp(data["server_time"])
     plan = strategy(book)
     if preflight:
         book.preview_books, rejected = screen_books({
             i: p for i, p in book.products.items()
             if i in plan.goals and not p.get("zero_only") and not p.get("delisted")
-        }, new_buys={i for i, (action, _) in plan.goals.items() if action == "buy"})
+        }, full_depth=plan.full_depth)
         skipped = {i: reason for i, reason in rejected.items() if i not in book.quantities}
         plan = strategy(book, excluded=skipped.keys())
         plan.metrics["skipped_books"] = skipped
@@ -281,17 +319,58 @@ def credential(account, email):
 
 def platform_report(client, account, email, strategy, live):
     def get(path):
-        return client.get("/api/v3/" + path).raise_for_status().json()
+        response = client.get("/api/v3/" + path)
+        if response.status_code == 503 and path.endswith("/signal-contract"):
+            try:
+                body = response.json()
+            except ValueError:
+                body = None
+            if isinstance(body, dict):
+                code = body.get("code", body.get("error"))
+                blockers = body.get("blockers")
+                if code == "RESEARCH_NOT_READY" or (
+                    code == "LIVE_INPUTS_NOT_READY"
+                    and isinstance(blockers, list)
+                    and "RESEARCH_SNAPSHOT_MISSING_OR_STALE" in blockers
+                ):
+                    raise Problem("RESEARCH_NOT_READY", 503)
+        return response.raise_for_status().json()
 
     user = get("me")
     if user["role"] != "student" or user["account_id"] != account or user["email"] != email:
         raise Problem("WRONG_STUDENT")
     prefix = f"accounts/{account}/"
-    contract = get(prefix + "signal-contract")
-    summary = get(prefix + "summary")
-    data = get("data/summary")
-    report = build_report(account, email, strategy, contract, summary, data,
-                          preflight=not contract.get("synthetic"))
+    for attempt in range(1, MARKET_ATTEMPTS + 1):
+        contract = {}
+        try:
+            contract = get(prefix + "signal-contract")
+            summary = get(prefix + "summary")
+            data = get("data/summary")
+            report = build_report(account, email, strategy, contract, summary, data,
+                                  preflight=not contract.get("synthetic"))
+        except Problem as exc:
+            if exc.code not in {"HELD_PRICE_MISSING_OR_WRONG_HOUR", "RESEARCH_NOT_READY"}:
+                raise
+            waiting = attempt < MARKET_ATTEMPTS
+            print(json.dumps({
+                "account_id": account, "event": "market_retry" if waiting else "market_exhausted",
+                "attempt": attempt, "max_attempts": MARKET_ATTEMPTS, "reason": exc.code,
+                "wait_seconds": MARKET_WAIT_SECONDS if waiting else 0,
+                "data_cutoff_at": contract.get("data_cutoff_at"),
+                "snapshot_published_at": contract.get("snapshot_published_at"),
+            }), file=sys.stderr, flush=True)
+            if not waiting:
+                raise
+            time.sleep(MARKET_WAIT_SECONDS)
+        else:
+            if attempt > 1:
+                print(json.dumps({
+                    "account_id": account, "event": "market_ready", "attempt": attempt,
+                    "data_cutoff_at": contract["data_cutoff_at"],
+                    "snapshot_published_at": contract["snapshot_published_at"],
+                }), file=sys.stderr, flush=True)
+            break
+    # The account recheck and the single POST are never part of the retry loop.
     if live and not report["blockers"]:
         latest = get(prefix + "summary")
         fields = ("last_sequence", "version", "valuation_at", "valuation", "valuation_stale", "intake")

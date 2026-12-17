@@ -64,7 +64,7 @@ class PMRuntime:
 
     def history(self):
         """Include closed historical positions so late funding is still collected."""
-        with self.s.db.transaction() as db:
+        with self.s.db.read() as db:
             self.s.running(db)
             instruments = deepcopy(self.s.latest(db).data['instruments'])
             starts = {}
@@ -77,7 +77,7 @@ class PMRuntime:
         return instruments, starts, first
 
     def checkpoint(self, key, now, data):
-        with self.s.db.transaction() as db:
+        with self.s.db.transaction(operation='pm.checkpoint') as db:
             self.s.running(db)
             row=db.get(PMCheckpoint,key)
             if row:
@@ -86,7 +86,7 @@ class PMRuntime:
                 db.add(PMCheckpoint(id=key,updated_ms=now,data={'key':key,**data}))
 
     def latest_checkpoint(self, key):
-        with self.s.db.transaction() as db:
+        with self.s.db.read() as db:
             row=db.get(PMCheckpoint,key)
             return deepcopy(row.data) if row else None
 
@@ -114,7 +114,7 @@ class PMRuntime:
                 seen.add(effective)
                 event = {'instrument_id':ident, 'effective_ms':effective, 'rate':str(row['fundingRate']),
                          'mark_price':str(row['markPrice']), 'source':'https://fapi.binance.com/fapi/v1/fundingRate'}
-                with s.db.transaction() as db:
+                with s.db.read() as db:
                     prior_events = [r.data for r in db.scalars(select(Record).where(Record.kind=='funding_source'))
                                     if r.data['instrument_id']==ident and r.data['effective_ms']==effective]
                 latest = max(prior_events, key=lambda r:r['revision']) if prior_events else None
@@ -131,14 +131,14 @@ class PMRuntime:
         for effective in range((min(starts.values())//DAY+1)*DAY, end//DAY*DAY+1, DAY):
             public_rules=getattr(s.market,'public_rules',None)
             threshold=dec(public_rules.profile(effective)['policy']['interest_free_usdt']) if public_rules and public_rules.course and effective>=public_rules.course['profiles'][0]['effective_ms'] else dec('1000')
-            with s.db.transaction() as db:
+            with s.db.read() as db:
                 needs_rate = any(dec(s.state_at_interest(db,a,effective)['cash']) < -threshold
                                  for a in db.scalars(select(Account).where(Account.created_ms<effective)))
             if needs_rate:
                 s.apply_interest(s.market.interest_rate(effective))
         self.checkpoint('settlement', end, {'through_ms':end})
         # A late event can revise previously published grades, not just today's PnL.
-        with s.db.transaction() as db:
+        with s.db.read() as db:
             reports = [r.data for r in db.scalars(select(Record).where(Record.kind=='hourly_equity'))]
             snapshot_ids = sorted({r['snapshot_id'] for r in reports if r['cutoff_ms']>=min(starts.values())})
         for snapshot_id in snapshot_ids:
@@ -146,7 +146,7 @@ class PMRuntime:
 
     def tick(self):
         s = self.s
-        with s.db.transaction() as db:
+        with s.db.read() as db:
             s.running(db)
         if s.clock()-self.last_settlement >= 30000:
             self.settlement()
@@ -158,7 +158,7 @@ class PMRuntime:
     @decimal_context
     def manage_risk(self):
         s = self.s
-        with s.db.transaction() as db:
+        with s.db.read() as db:
             s.running(db)
             snapshot = s.latest(db)
             instruments = deepcopy(snapshot.data['instruments'])
@@ -190,7 +190,7 @@ class PMRuntime:
     def execute_action(self, account_id, version, action, instruments, bundle, marks, policy):
         """Create a system-origin signal; share normal order evidence and ledger UI."""
         s = self.s
-        with s.db.transaction() as db:
+        with s.db.transaction(operation='pm.execute_action') as db:
             service = s.running(db)
             account = db.get(Account, account_id)
             if account.version != version:
@@ -225,7 +225,7 @@ class PMRuntime:
         products.sort(key=priority)
         for instrument_id in products:
             product = instruments[instrument_id]
-            with s.db.transaction() as db:
+            with s.db.read() as db:
                 _, account=s.check_job(db,claimed)
                 quantity=dec(account.state['positions'][instrument_id]['quantity'])
                 debt=max(-dec(account.state['cash']),dec('0'))
@@ -257,7 +257,7 @@ class PMRuntime:
             if amount:
                 target=quantity-amount if quantity>0 else quantity+amount
                 s.execute_order(claimed,product,book,target,fee)
-        with s.db.transaction() as db:
+        with s.db.transaction(operation='pm.execute_action') as db:
             job,account=s.check_job(db,claimed)
             remaining_um=any(i.startswith('BINANCE_UM:') and dec(p['quantity']) for i,p in account.state['positions'].items())
             debt=max(-dec(account.state['cash']),dec('0'))

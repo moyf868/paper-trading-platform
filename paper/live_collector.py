@@ -1,34 +1,125 @@
-"""Durable real-market collection. Incomplete markets never become trading snapshots."""
+"""Durable real-market collection with scoped, immutable research snapshots."""
+from contextlib import contextmanager
+from dataclasses import dataclass
+from functools import wraps
 from itertools import batched
 import logging
 import secrets
+import threading
 import time
-from sqlalchemy import select, func
+from sqlalchemy import select, func, update
+from sqlalchemy.orm import load_only
 from .common import Problem, now_ms, digest
 from .market_recovery import MarketFetch, RETRY_SECONDS
 from .storage import MarketUniverse, HourInput, CollectionRun, Snapshot, Record, Service, is_sqlite_busy
 from .alpha_fees import attach_identities
 
 HOUR = 3600000
+HEARTBEAT_SECONDS = 20
+# A standalone worker cannot join the in-process queue. Allow its writes
+# to drain, keeping the SQLite waits plus backoff below one heartbeat.
+WRITE_BACKOFF = (.05, .15, .45, .5, .5, .5)
+WRITE_TIMEOUT_MS = 1000
+LOG = logging.getLogger(__name__)
+
+
+class ClaimBusy(Problem):
+    """No lease was acquired and no market request was attempted."""
+
+
+@dataclass
+class Repair:
+    prior: dict
+    manifest: dict
+    api_retry_at: int | None = None
+
+
+@dataclass
+class Outcome:
+    report: dict
+    failure: tuple | None = None
+    retry_seconds: float | None = None
+
+
+def collection_write(operation):
+    """Retry only a short, DB-only unit, including its commit, in a fresh session."""
+    @wraps(operation)
+    def write(self, *args, opportunistic=False, **kwargs):
+        backoff = () if opportunistic else WRITE_BACKOFF
+        timeout = 0 if opportunistic else WRITE_TIMEOUT_MS
+        for attempt in range(len(backoff) + 1):
+            try:
+                # Mandatory writes queue with the embedded funding worker.
+                # An optional repair must still yield immediately on contention.
+                with self.db.transaction(busy_timeout_ms=timeout, operation=operation.__name__,
+                                         serialize_with_funding=not opportunistic) as db:
+                    return operation(self, db, *args, **kwargs)
+            except Exception as exc:
+                if not self.db.sqlite or not is_sqlite_busy(exc):
+                    raise
+                if attempt == len(backoff):
+                    if operation.__name__ != '_claim':
+                        LOG.warning('Collector SQLite busy (operation=%s, attempts=%d, writer=%s)',
+                                    operation.__name__, attempt + 1, self.db.sqlite_writer())
+                    raise
+                if self.stop and self.stop.is_set():
+                    raise Problem('COLLECTION_STOPPED', 503) from exc
+                time.sleep(backoff[attempt])
+    return write
 
 
 def collection_failure(report):
     """One outcome per round, even when a partial snapshot was publishable."""
+    symbol_error = None
     for market, result in reversed(report.get('markets', {}).items()):
-        if result.get('errors'):
-            last = result['errors'][-1]
-            summary = {'market': market, 'instrument_id': last['instrument_id']}
-            if 'cutoff_ms' in last:
-                summary['missing_cutoff_ms'] = last['cutoff_ms']
-            return last['code'], summary
         code = result.get('error') or result.get('observation_error')
         if code:
             return code, {'market': market}
+        for error in reversed(result.get('errors', [])):
+            summary = {'market': market, 'instrument_id': error['instrument_id']}
+            if 'cutoff_ms' in error:
+                summary['missing_cutoff_ms'] = error['cutoff_ms']
+            if error['code'] != 'BINANCE_API_ERROR':
+                return error['code'], summary
+            # A single rejection must not mask an upstream or metadata outage.
+            symbol_error = symbol_error or (error['code'], summary)
     if report.get('public_rules_refresh_error'):
         return report['public_rules_refresh_error'], {'market': 'um'}
+    if symbol_error:
+        return symbol_error
     if not report['published']:
         return 'COLLECTION_INCOMPLETE', {}
     return None
+
+
+def usable_publication(manifest):
+    return any(p.get('fee_rule') and not p.get('zero_only') and
+               ident in manifest['prices'] and ident in manifest['datasets']
+               for ident, p in manifest['instruments'].items())
+
+
+def symbol_api_errors(report):
+    """Return instrument IDs only when every error is a symbol API rejection."""
+    if report.get('public_rules_refresh_error'):
+        return set()
+    failed = set()
+    for market in report['markets'].values():
+        if market.get('error') or market.get('observation_error'):
+            return set()
+        for error in market.get('errors', []):
+            if error['code'] != 'BINANCE_API_ERROR':
+                return set()
+            failed.add(error['instrument_id'])
+    return failed
+
+
+def isolated_api_errors(report, manifest):
+    """Never suppress an unusable publication or a different missing input."""
+    failed = symbol_api_errors(report)
+    if not failed or not usable_publication(manifest):
+        return set()
+    covered = manifest['datasets'].keys() & manifest['prices'].keys()
+    return failed if manifest['instruments'].keys() <= covered | failed else set()
 
 
 def missing_ranges(start, cutoff, stored):
@@ -49,50 +140,108 @@ class LiveCollector:
     def __init__(self, database, evidence, source, clock=now_ms, stop=None, *, on_fatal=None):
         self.db, self.evidence, self.source, self.clock, self.stop = database, evidence, source, clock, stop
         self.on_fatal = on_fatal
-        self.active_run = None
+        self._unfinished = None
+        self._busy_cutoff = None
         self.fetches = MarketFetch(database, evidence)
 
     @staticmethod
-    def _published_report(db, cutoff, markets, status='complete'):
-        # A later failed restart must not hide a successful run for this scope.
-        reports = db.scalars(select(CollectionRun.data).where(
-            CollectionRun.cutoff_ms == cutoff, CollectionRun.status == status
-        ).order_by(CollectionRun.updated_ms.desc()))
-        for report in reports:
+    def _publication_version(db, cutoff):
+        # Snapshots are append-only. A repair can resolve a historical gap
+        # without changing the snapshot ID, so count terminal runs as well.
+        ids = tuple(db.scalars(select(Snapshot.id).where(Snapshot.cutoff_ms == cutoff)
+                               .order_by(Snapshot.published_ms.desc(), Snapshot.id.desc())))
+        runs = db.scalar(select(func.count(CollectionRun.id)).where(
+            CollectionRun.cutoff_ms == cutoff, CollectionRun.status.in_(('complete', 'incomplete'))
+        )) if ids else 0
+        return ids, runs
+
+    @staticmethod
+    def _publication(db, cutoff, markets, version):
+        """Return a reusable report or a repair plan for an actual publication."""
+        ids, _ = version
+        if not ids:
+            return None, None
+        scope = set(markets)
+        completed, partial = {}, {}
+        recent = []
+        reports = db.execute(select(CollectionRun.status, CollectionRun.updated_ms, CollectionRun.data).where(
+            CollectionRun.cutoff_ms == cutoff, CollectionRun.status.in_(('complete', 'incomplete'))
+        ).order_by(CollectionRun.updated_ms.desc(), CollectionRun.started_ms.desc(), CollectionRun.id.desc()))
+        for status, updated, report in reports:
             if (not report.get('published') or report.get('synthetic') or
-                    set(report.get('markets', {})) != set(markets)):
+                    set(report.get('markets', {})) != scope):
                 continue
             sid = report.get('snapshot_id')
-            if sid and db.scalar(select(Snapshot.id).where(Snapshot.id == sid, Snapshot.cutoff_ms == cutoff)):
-                return report
-        return None
+            if status == 'complete':
+                completed.setdefault(sid, report)
+            else:
+                partial.setdefault(sid, (updated, report))
+                if len(recent) < 2 and sid in ids:
+                    recent.append(report)
 
-    def _repair_inputs(self, cutoff, markets):
-        """Reuse the published universe only for isolated product gaps."""
-        with self.db.read() as db:
-            prior = self._published_report(db, cutoff, markets, 'incomplete')
-            if not prior or prior.get('public_rules_refresh_error'):
-                return None
-            results = prior['markets'].values()
-            if (any(r.get('error') or r.get('observation_error') for r in results)
-                    or not any(r.get('errors') for r in results)):
-                return None
-            manifest = db.get(Snapshot, prior['snapshot_id']).data
-        if manifest.get('synthetic') is not False or set(manifest.get('market_universes', {})) != set(markets):
-            return None
-        return prior, manifest
+        # publish_stored() and older publishers can leave no matching run.
+        # A later failed restart must not hide a completed hour.
+        for sid in sorted(ids, key=lambda key: key not in completed):
+            manifest = db.get(Snapshot, sid).data
+            products = manifest.get('instruments', {})
+            if (manifest.get('synthetic') is not False or not products or
+                    {p.get('market') for p in products.values()} != scope or
+                    set(manifest.get('enabled_markets', markets)) != scope or
+                    set(manifest.get('market_universes', markets)) != scope):
+                continue
+            covered = manifest.get('datasets', {}).keys() & manifest.get('prices', {}).keys()
+            updated, prior = partial.get(sid, (None, None))
+            prior = completed.get(sid, prior)
+            if not prior:
+                prior = {'published': True, 'synthetic': False, 'snapshot_id': sid,
+                         'cutoff_ms': cutoff, 'markets': {}}
+                for market in markets:
+                    group = {i for i, p in products.items() if p['market'] == market}
+                    latest = len(group & covered)
+                    prior['markets'][market] = {
+                        'expected': len(group), 'processed': latest, 'latest_hours': latest,
+                        'stored_hours': 0, 'errors': [],
+                        'status': 'complete' if latest == len(group) else 'incomplete'}
+            # An incomplete run can have all the latest prices but still owe a
+            # historical gap, an observation or a public rules refresh.
+            if products.keys() <= covered and (sid in completed or not collection_failure(prior)):
+                return prior, None
+            if manifest.get('market_universes') and 'datasets' in manifest and 'prices' in manifest:
+                repair = Repair(prior, manifest)
+                failed = isolated_api_errors(prior, manifest)
+                if failed and updated is not None:
+                    # A partly successful repair can change the snapshot ID.
+                    # Match repeated rejections by hour, market scope and symbol.
+                    if (len(recent) == 2 and recent[0]['snapshot_id'] == sid
+                            and failed <= symbol_api_errors(recent[1])):
+                        return prior, None
+                    repair.api_retry_at = updated + RETRY_SECONDS * 1000
+                return None, repair
+        return None, None
 
     def publish_stored(self):
         """Recover a contract from fresh durable inputs without extending their timestamps."""
         if not getattr(self.source, 'scoped_snapshots', False):
             return None
+        try:
+            return self._recover_snapshot()
+        except Exception as exc:
+            if not (is_sqlite_busy(exc) or isinstance(exc, Problem) and exc.code == 'DATABASE_BUSY'):
+                raise
+            # live-local runs this optional step before starting the worker
+            # and the normal collector loop. Let the loop try again.
+            LOG.warning('SQLite busy during startup snapshot recovery, deferring to collector')
+            return None
+
+    def _recover_snapshot(self):
         cutoff = self.clock() // HOUR * HOUR
         markets = self.source.enabled_markets
         products, refs = {}, {}
         with self.db.read() as db:
-            complete = self._published_report(db, cutoff, markets)
-            if complete:
-                return complete['snapshot_id']
+            version = self._publication_version(db, cutoff)
+            reusable, repair = self._publication(db, cutoff, markets, version)
+            if reusable or repair:
+                return (reusable or repair.prior)['snapshot_id']
             for market in markets:
                 universe = db.scalar(select(MarketUniverse).where(MarketUniverse.market == market)
                                      .order_by(MarketUniverse.fetched_ms.desc()).limit(1))
@@ -109,12 +258,20 @@ class LiveCollector:
         snapshot = self._prepare_snapshot(cutoff, products, refs)
         if not any(not p['zero_only'] for p in products.values()):
             return None
-        with self.db.transaction() as db:
-            self.db.lock(db)
-            complete = self._published_report(db, cutoff, markets)
-            if complete:
-                return complete['snapshot_id']
-            self._publish(db, snapshot)
+        return self._publish_stored(snapshot, markets, version)
+
+    @collection_write
+    def _publish_stored(self, db, snapshot, markets, version):
+        self.db.lock(db)
+        current = self._publication_version(db, snapshot.cutoff_ms)
+        if current != version:
+            reusable, repair = self._publication(db, snapshot.cutoff_ms, markets, current)
+            if reusable or repair:
+                return (reusable or repair.prior)['snapshot_id']
+        if any(not run.lease_expired(self.clock()) for run in
+               db.scalars(select(CollectionRun).where(CollectionRun.status == 'collecting'))):
+            return None
+        self._publish(db, snapshot)
         return snapshot.id
 
     def _prepare_snapshot(self, cutoff, products, refs):
@@ -161,76 +318,166 @@ class LiveCollector:
             snapshot.published_ms = self.clock()
             db.add(snapshot)
 
-    def check_lease(self, db, rid):
-        self.db.lock(db)
-        run = db.get(CollectionRun, rid)
-        if not run or run.status != 'collecting':
+    def check_lease(self, db, rid, **changes):
+        # Lock just this run. A fenced owner can neither renew nor write inputs.
+        result = db.execute(update(CollectionRun).where(
+            CollectionRun.id == rid, CollectionRun.status == 'collecting'
+        ).values(updated_ms=self.clock(), **changes))
+        if result.rowcount != 1:
             raise Problem('COLLECTOR_FENCED', 503)
-        return run
 
-    def progress(self, rid, data, status='collecting'):
-        with self.db.transaction() as db:
-            run = self.check_lease(db, rid)
-            run.data, run.status, run.updated_ms = data, status, self.clock()
+    @collection_write
+    def progress(self, db, rid, data=None, status='collecting'):
+        if data is None:
+            self.check_lease(db, rid)
+        else:
+            self.check_lease(db, rid, data=data, status=status)
+
+    @contextmanager
+    def _keep_alive(self, rid):
+        # Network calls, evidence fsync and rule validation can each outlast
+        # a batch. The heartbeat owns a separate session and never writes data.
+        done = threading.Event()
+
+        def heartbeat():
+            while not done.wait(HEARTBEAT_SECONDS):
+                if self.stop and self.stop.is_set():
+                    return
+                try:
+                    self.progress(rid)
+                except Problem as exc:
+                    if exc.code == 'COLLECTOR_FENCED':
+                        return
+                    LOG.warning('Collector heartbeat failed (run=%s, code=%s)', rid, exc.code)
+                except Exception as exc:
+                    LOG.warning('Collector heartbeat failed (run=%s, type=%s)', rid, type(exc).__name__)
+
+        thread = threading.Thread(target=heartbeat, name='collector-heartbeat', daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            done.set()
+            thread.join()
 
     def collect(self, cutoff=None, history_hours=24):
         """One pass. Defer retries until after other products and lease release."""
-        report, _ = self._attempt(cutoff, history_hours)
-        return report
+        return self._attempt(cutoff, history_hours).report
+
+    def _check_active_lease(self, db):
+        # Avoid reserving the writer just to reject a concurrent collector.
+        # The authoritative lease check still runs under the claim lock.
+        active = select(CollectionRun).where(CollectionRun.status == 'collecting').options(
+            load_only(CollectionRun.id, CollectionRun.started_ms, CollectionRun.updated_ms))
+        for old in db.scalars(active):
+            if self._unfinished and old.id == self._unfinished[0]:
+                continue
+            if not old.lease_expired(self.clock()):
+                raise Problem('COLLECTOR_ALREADY_RUNNING', 503)
+
+    def _try_claim(self, cutoff, version, repair):
+        # A usable publication can wait for a gap in writer activity. Only
+        # mandatory collection gets the full bounded timeout and retry budget.
+        opportunistic = self.db.sqlite and repair is not None and usable_publication(repair.manifest)
+        try:
+            if opportunistic:
+                return self._claim(cutoff, version, opportunistic=True)
+            return self._claim(cutoff, version)
+        except Exception as exc:
+            if not (is_sqlite_busy(exc) or isinstance(exc, Problem) and exc.code == 'DATABASE_BUSY'):
+                raise
+            if self._busy_cutoff != cutoff:
+                self._busy_cutoff = cutoff
+                LOG.warning('Collector SQLite busy (operation=_claim, attempts=%d, cutoff_ms=%d, writer=%s)',
+                            1 if opportunistic else len(WRITE_BACKOFF) + 1, cutoff, self.db.sqlite_writer())
+            raise ClaimBusy('DATABASE_BUSY', 503) from exc
 
     def _attempt(self, cutoff, history_hours):
+        rid = None
         try:
-            return self._collect(cutoff, history_hours)
+            cutoff = cutoff or self.clock() // HOUR * HOUR
+            if cutoff % HOUR or cutoff > self.clock() or not 1 <= history_hours <= 499:
+                raise Problem('INVALID_HOUR_RANGE')
+            markets = getattr(self.source, 'enabled_markets', ('alpha', 'um'))
+            while True:
+                with self.db.read() as db:
+                    if db.get(Service, 1).mode != 'live':
+                        raise Problem('REAL_COLLECTION_REQUIRES_LIVE_DATABASE', 503)
+                    version = self._publication_version(db, cutoff)
+                    reusable, repair = self._publication(db, cutoff, markets, version)
+                    if reusable:
+                        return Outcome(reusable)
+                    if repair and repair.api_retry_at is not None:
+                        remaining = (repair.api_retry_at - self.clock()) / 1000
+                        if remaining > 0:
+                            return Outcome(repair.prior, retry_seconds=remaining)
+                    self._check_active_lease(db)
+                try:
+                    claimed = self._try_claim(cutoff, version, repair)
+                except ClaimBusy:
+                    if repair and repair.api_retry_at is not None:
+                        return Outcome(repair.prior)
+                    raise
+                if claimed is not None:
+                    rid, report = claimed
+                    break
+                # Another publication won the race. Plan again outside the writer.
+            self._unfinished = None
+            with self._keep_alive(rid):
+                return self._collect(rid, report, markets, history_hours, repair)
         except Exception as exc:
-            if is_sqlite_busy(exc):
-                self._fail_run('DATABASE_BUSY')
-                raise Problem('DATABASE_BUSY', 503) from exc
             code = exc.code if isinstance(exc, Problem) else 'COLLECTION_INTERNAL_ERROR'
+            if is_sqlite_busy(exc):
+                code = 'DATABASE_BUSY'
+            if rid:
+                try:
+                    self._fail_run(rid, code)
+                except Exception:
+                    # The same writer may still be busy. On the next round
+                    # retire only our own abandoned lease, under the claim lock.
+                    self._unfinished = rid, code
+                    LOG.warning('Could not finalize collector failure (run=%s, code=%s)', rid, code)
+            if code == 'DATABASE_BUSY' and not isinstance(exc, ClaimBusy):
+                raise Problem(code, 503) from exc
             if code == 'COLLECTION_INTERNAL_ERROR':
-                logging.getLogger(__name__).warning('Collection failed (run=%s, type=%s)',
-                                                    self.active_run, type(exc).__name__)
-            self._fail_run(code)
+                LOG.warning('Collection failed (run=%s, type=%s)', rid, type(exc).__name__)
             if code == 'EVIDENCE_CORRUPT' and self.on_fatal:
                 self.on_fatal(code)
             raise
 
-    def _collect(self, cutoff, history_hours):
-        cutoff = cutoff or self.clock() // HOUR * HOUR
-        if cutoff % HOUR or cutoff > self.clock() or not 1 <= history_hours <= 499:
-            raise Problem('INVALID_HOUR_RANGE')
-        markets = getattr(self.source, 'enabled_markets', ('alpha', 'um'))
-        # A reused complete run has no new failure. Its archived diagnostics
-        # may predate the current retry policy and must not be counted again.
-        with self.db.read() as db:
-            if db.get(Service, 1).mode != 'live':
-                raise Problem('REAL_COLLECTION_REQUIRES_LIVE_DATABASE', 503)
-            complete = self._published_report(db, cutoff, markets)
-            if complete:
-                return complete, None
-        with self.db.transaction() as db:
-            if self.db.lock(db).mode != 'live':
-                raise Problem('REAL_COLLECTION_REQUIRES_LIVE_DATABASE', 503)
-            # Another collector may have published between the read and claim.
-            complete = self._published_report(db, cutoff, markets)
-            if complete:
-                return complete, None
-            for old in db.scalars(select(CollectionRun).where(CollectionRun.status == 'collecting')):
-                if self.clock() - old.updated_ms <= 120000:
-                    raise Problem('COLLECTOR_ALREADY_RUNNING', 503)
-                old.status = 'interrupted'
-            rid = secrets.token_hex(16)
-            report = {'cutoff_ms': cutoff, 'synthetic': False, 'markets': {}, 'published': False}
-            db.add(CollectionRun(id=rid, cutoff_ms=cutoff, started_ms=self.clock(), updated_ms=self.clock(), status='collecting', data=report))
-        self.active_run = rid
+    @collection_write
+    def _claim(self, db, cutoff, version):
+        if self.db.lock(db).mode != 'live':
+            raise Problem('REAL_COLLECTION_REQUIRES_LIVE_DATABASE', 503)
+        if self._publication_version(db, cutoff) != version:
+            return None
+        for old in db.scalars(select(CollectionRun).where(CollectionRun.status == 'collecting').with_for_update()):
+            now = self.clock()
+            if self._unfinished and old.id == self._unfinished[0]:
+                old.status, old.updated_ms = 'failed', now
+                old.data = {**old.data, 'error': self._unfinished[1]}
+                continue
+            if not old.lease_expired(now):
+                raise Problem('COLLECTOR_ALREADY_RUNNING', 503)
+            old.data = {**old.data, 'last_heartbeat_ms': old.updated_ms}
+            old.status, old.updated_ms = 'interrupted', now
+        rid, now = secrets.token_hex(16), self.clock()
+        report = {'cutoff_ms': cutoff, 'synthetic': False, 'markets': {}, 'published': False}
+        db.add(CollectionRun(id=rid, cutoff_ms=cutoff, started_ms=now, updated_ms=now,
+                             status='collecting', data=report))
+        return rid, report
+
+    def _collect(self, rid, report, markets, history_hours, repair):
+        cutoff = report['cutoff_ms']
         instruments, universe_refs = {}, {}
-        repair = self._repair_inputs(cutoff, markets)
         if repair:
-            prior, manifest = repair
+            prior, manifest = repair.prior, repair.manifest
             instruments = manifest['instruments']
             universe_refs = manifest['market_universes']
             if 'public_brackets_version' in prior:
                 report['public_brackets_version'] = prior['public_brackets_version']
-        elif 'um' in markets and hasattr(self.source, 'public_rules'):
+        if ('um' in markets and hasattr(self.source, 'public_rules') and
+                (not repair or prior.get('public_rules_refresh_error'))):
             try:
                 report['public_brackets_version'] = self.source.public_rules.refresh_brackets(self.source)
             except Problem as exc:
@@ -244,9 +491,11 @@ class LiveCollector:
                     previous = prior['markets'][market]
                     products = {i: p for i, p in instruments.items() if p['market'] == market}
                     pending = {error['instrument_id'] for error in previous.get('errors', [])}
-                    saved = (products.keys() & manifest['datasets'].keys()) - pending
+                    saved = (products.keys() & manifest['datasets'].keys() & manifest['prices'].keys()) - pending
                     status.update(expected=len(products), processed=len(saved), latest_hours=len(saved))
-                    if 'observations_hash' in previous:
+                    if market == 'alpha' and previous.get('observation_error'):
+                        self._observe(rid, products, status)
+                    elif 'observations_hash' in previous:
                         status['observations_hash'] = previous['observations_hash']
                     products = {i: p for i, p in products.items() if i not in saved}
                 else:
@@ -266,7 +515,7 @@ class LiveCollector:
                         last_progress = self.clock()
                 status['status'] = 'complete' if status['latest_hours'] == status['expected'] else 'incomplete'
             except Problem as exc:
-                if exc.code in ('EVIDENCE_CORRUPT', 'COLLECTOR_FENCED', 'COLLECTION_STOPPED'):
+                if exc.code in ('EVIDENCE_CORRUPT', 'COLLECTOR_FENCED', 'COLLECTION_STOPPED', 'DATABASE_BUSY'):
                     raise
                 status.update(status='unavailable', error=exc.code)
             self.progress(rid, report)
@@ -276,17 +525,24 @@ class LiveCollector:
         snapshot = None
         if all(report['markets'][m]['status'] in publishable for m in markets):
             snapshot = self._prepare_snapshot(cutoff, instruments, universe_refs)
+        if snapshot:
+            report.update(published=True, snapshot_id=snapshot.id)
+        failure = collection_failure(report)
+        self._finish(rid, report, snapshot, 'incomplete' if failure else 'complete')
+        if failure and snapshot and isolated_api_errors(report, snapshot.data):
+            # Keep the errors and zero-only flags in the durable publication.
+            # A second rejection waits for normal gap backfill next hour.
+            if repair and repair.api_retry_at is not None:
+                return Outcome(report)
+            return Outcome(report, retry_seconds=RETRY_SECONDS)
+        return Outcome(report, failure)
+
+    @collection_write
+    def _finish(self, db, rid, report, snapshot, status):
         # Publication and terminal status must survive or roll back together.
-        with self.db.transaction() as db:
-            run = self.check_lease(db, rid)
-            if snapshot:
-                self._publish(db, snapshot)
-                report.update(published=True, snapshot_id=snapshot.id)
-            failure = collection_failure(report)
-            run.status = 'incomplete' if failure else 'complete'
-            run.data, run.updated_ms = report, self.clock()
-        self.active_run = None
-        return report, failure
+        self.check_lease(db, rid, data=report, status=status)
+        if snapshot:
+            self._publish(db, snapshot)
 
     def _discover(self, rid, market, status):
         raw = self.source.exchange_info(market)
@@ -294,29 +550,38 @@ class LiveCollector:
         fetched = self.clock()
         sha = self.evidence.put({'kind': 'exchange_info', 'market': market, 'fetched_ms': fetched, 'data': raw})
         uid = 'market-' + digest([market, sha])
-        with self.db.transaction() as db:
-            self.check_lease(db, rid)
-            if not db.scalar(select(MarketUniverse.id).where(MarketUniverse.id == uid)):
-                db.add(MarketUniverse(id=uid, market=market, fetched_ms=fetched,
-                       data={'instruments': products, 'evidence_hash': sha, 'synthetic': False}))
+        self._store_source(rid, MarketUniverse(id=uid, market=market, fetched_ms=fetched,
+                           data={'instruments': products, 'evidence_hash': sha, 'synthetic': False}))
         if market == 'alpha':
-            try:
-                observation = self.source.alpha_observations()
-                observed_ms = self.clock()
-                obs_sha = self.evidence.put({'kind': 'alpha_current_observations', 'observed_ms': observed_ms, 'data': observation})
-                attach_identities(products, observation, obs_sha)
-                with self.db.transaction() as db:
-                    self.check_lease(db, rid)
-                    oid = 'alpha-observation:' + digest([obs_sha, observed_ms])
-                    if not db.get(Record, oid):
-                        db.add(Record(id=oid, kind='alpha_observation', created_ms=observed_ms,
-                                      data={'evidence_hash': obs_sha, 'observed_ms': observed_ms}))
-                status['observations_hash'] = obs_sha
-            except Problem as exc:
-                if exc.code in ('EVIDENCE_CORRUPT', 'COLLECTOR_FENCED'):
-                    raise
-                status['observation_error'] = exc.code
+            self._observe(rid, products, status)
         return products, uid
+
+    def _observe(self, rid, products, status):
+        try:
+            observation = self.source.alpha_observations()
+            observed_ms = self.clock()
+            obs_sha = self.evidence.put({'kind': 'alpha_current_observations', 'observed_ms': observed_ms, 'data': observation})
+            attach_identities(products, observation, obs_sha)
+            oid = 'alpha-observation:' + digest([obs_sha, observed_ms])
+            self._store_source(rid, Record(id=oid, kind='alpha_observation', created_ms=observed_ms,
+                               data={'evidence_hash': obs_sha, 'observed_ms': observed_ms}))
+            status['observations_hash'] = obs_sha
+        except Problem as exc:
+            if exc.code in ('EVIDENCE_CORRUPT', 'COLLECTOR_FENCED', 'COLLECTION_STOPPED', 'DATABASE_BUSY'):
+                raise
+            status['observation_error'] = exc.code
+
+    @collection_write
+    def _store_source(self, db, rid, row):
+        self.check_lease(db, rid)
+        model = type(row)
+        if not db.scalar(select(model.id).where(model.id == row.id)):
+            db.add(row)
+
+    @collection_write
+    def _store_hours(self, db, rid, inputs):
+        self.check_lease(db, rid)
+        db.add_all(inputs)
 
     def _collect_product(self, rid, instrument, cutoff, history_hours, status):
         if self.stop and self.stop.is_set():
@@ -346,16 +611,14 @@ class LiveCollector:
                     # lease current even when there is nothing to insert.
                     if not inputs and self.clock() - heartbeat < 30000:
                         continue
-                    with self.db.transaction() as db:
-                        run = self.check_lease(db, rid)
-                        db.add_all(inputs)
-                        run.updated_ms = heartbeat = self.clock()
+                    self._store_hours(rid, inputs)
+                    heartbeat = self.clock()
                     stored.update(row.cutoff_ms for row in inputs)
                     status['stored_hours'] += len(inputs)
         except Problem as exc:
             status['errors'].append({'instrument_id': ident, 'code': exc.code})
             if exc.code in ('BINANCE_RATE_LIMITED', 'BINANCE_LOCATION_RESTRICTED', 'COLLECTION_STOPPED',
-                            'COLLECTOR_FENCED', 'EVIDENCE_CORRUPT'):
+                            'COLLECTOR_FENCED', 'EVIDENCE_CORRUPT', 'DATABASE_BUSY'):
                 raise
         if cutoff in stored:
             status['latest_hours'] += 1
@@ -380,40 +643,39 @@ class LiveCollector:
                                     valuation_close=str(price), has_mark=int(um)))
         return inputs
 
-    def _fail_run(self, code):
-        if not self.active_run:
-            return
-        try:
-            with self.db.transaction() as db:
-                self.db.lock(db)
-                run = db.get(CollectionRun, self.active_run)
-                if run and run.status == 'collecting':
-                    run.status, run.updated_ms = 'failed', self.clock()
-                    run.data = {**run.data, 'error': code}
-        except Exception:
-            pass  # DB outage is visible as missing/stale heartbeat.
-        finally:
-            self.active_run = None
+    @collection_write
+    def _fail_run(self, db, rid, code):
+        run = db.get(CollectionRun, rid, with_for_update=True)
+        if run and run.status == 'collecting':
+            run.status, run.updated_ms = 'failed', self.clock()
+            run.data = {**run.data, 'error': code}
 
     def run(self, history_hours=24):
-        """Wait a full minute after failure, including across an hour boundary."""
+        """Real fetch failures retry after a minute. Optional work yields to the next hour."""
         while not self.stop or not self.stop.is_set():
             cutoff = self.clock() // HOUR * HOUR
+            result = None
             try:
-                _, failure = self._attempt(cutoff, history_hours)
+                result = self._attempt(cutoff, history_hours)
+                failure = result.failure
+            except ClaimBusy:
+                # No fetch took place. Preserve any real failure streak.
+                failure = None
             except Exception as exc:
                 code = exc.code if isinstance(exc, Problem) else 'COLLECTION_INTERNAL_ERROR'
                 failure = code, {}
             if self.stop and self.stop.is_set():
                 break
+            delay = RETRY_SECONDS
             if failure:
                 code, summary = failure
                 if code not in ('COLLECTOR_ALREADY_RUNNING', 'COLLECTOR_FENCED', 'COLLECTION_STOPPED', 'EVIDENCE_CORRUPT'):
                     self.fetches.failed('collector', code, self.clock(), cutoff_ms=cutoff, **summary)
-                delay = RETRY_SECONDS
-            else:
+            elif result is not None:
                 self.fetches.succeeded('collector')
                 delay = max(0, (cutoff + HOUR + 5000 - self.clock()) / 1000)
+                if result.retry_seconds is not None:
+                    delay = min(delay, result.retry_seconds)
             if self.stop:
                 if self.stop.wait(delay):
                     break

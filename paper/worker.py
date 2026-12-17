@@ -33,7 +33,6 @@ def run_worker(service, stop, *, embedded=False):
             if service.mode == 'live':
                 service.activate_ready()
                 service.pm_runtime.tick()
-                service.fetches.succeeded('worker')
                 if embedded:
                     last_hour = _publish_live_equity(service, last_hour)
             elif embedded:
@@ -46,19 +45,25 @@ def run_worker(service, stop, *, embedded=False):
                     service.publish_equity(snapshot_id)
                     last_hour = current_hour
             service.run_once()
+            if service.mode == 'live':
+                service.fetches.succeeded('worker')
         except Problem as exc:
             if exc.code in ('EXCHANGE_UNAVAILABLE', 'LIVE_INPUTS_NOT_READY'):
                 pass  # Local readiness checks do not count as upstream fetches.
             elif exc.code in RECOVERABLE_MARKET_ERRORS:
                 # Never bypass PM settlement/risk checks to execute a student job.
                 service.fetches.failed('worker', exc.code, service.clock())
-                delay = RETRY_SECONDS
+                if exc.code != 'DATABASE_BUSY':
+                    delay = RETRY_SECONDS
             elif exc.status == 503 or not embedded:
                 service.trip(exc.code)
         except Exception as exc:
             # Contention is local. Recheck durable state on the next tick
             # without replaying the interrupted job or delaying unrelated jobs.
-            if not is_sqlite_busy(exc):
+            if is_sqlite_busy(exc):
+                if service.mode == 'live':
+                    service.fetches.failed('worker', 'DATABASE_BUSY', service.clock())
+            else:
                 service.trip('BACKGROUND_WORKER_FAILED')
         if stop.wait(delay):
             break

@@ -12,6 +12,7 @@ from .storage import Database, EvidenceStore, LoginSession, Credential, Record
 from .service import TradingService, key_hash
 from .market import Binance, SandboxMarket
 from .data_center import DataCenter
+from .limits import ReadLimits
 from .worker import run_worker
 from typing import Literal
 
@@ -59,6 +60,7 @@ def create_app(service=None, origin=None, embedded_worker=False, embedded_collec
 
     app = FastAPI(title="HKQuant Paper Trading", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.service = service
+    reads = ReadLimits(service.clock)
 
     @app.exception_handler(Problem)
     async def problem_handler(request, exc):
@@ -78,12 +80,24 @@ def create_app(service=None, origin=None, embedded_worker=False, embedded_collec
                 if len(body) > 2_000_000:
                     return JSONResponse({"code": "BODY_TOO_LARGE"}, status_code=413)
             request._body = bytes(body)
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        finally:
+            if hasattr(request.state, "read_key"):
+                reads.release(request.state.read_key)
         response.headers.update({"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
                                  "X-Frame-Options": "DENY", "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
         return response
 
     def principal(request):
+        user = authenticate(request)
+        if request.method == "GET" and not hasattr(request.state, "read_key"):
+            key = ("account", user["account_id"]) if user["account_id"] else ("staff", user["email"])
+            reads.acquire(key)
+            request.state.read_key = key
+        return user
+
+    def authenticate(request):
         auth = request.headers.get("authorization", "")
         if auth.startswith("Bearer "):
             request.state.channel = "api"
@@ -95,7 +109,7 @@ def create_app(service=None, origin=None, embedded_worker=False, embedded_collec
         token = request.cookies.get(cookie_name)
         if not token or len(token) > 200:
             raise Problem("LOGIN_REQUIRED", 401)
-        with service.db.transaction() as db:
+        with service.db.read() as db:
             session = db.get(LoginSession, key_hash(token))
             if not session or session.expires_ms <= service.clock():
                 raise Problem("LOGIN_REQUIRED", 401)
@@ -152,7 +166,7 @@ def create_app(service=None, origin=None, embedded_worker=False, embedded_collec
         role=request.headers.get('x-portal-role','student')
         token=request.cookies.get('paper_'+role+'_session')
         csrf=key_hash('paper-csrf-v1:'+token)
-        with service.db.transaction() as db:
+        with service.db.read() as db:
             session=db.get(LoginSession,key_hash(token))
             if not secrets.compare_digest(key_hash(csrf),session.csrf_hash):
                 # Legacy random tokens cannot be recovered from their hashes.
@@ -210,7 +224,7 @@ def create_app(service=None, origin=None, embedded_worker=False, embedded_collec
     @app.get("/api/v3/accounts/{ident}/equity")
     def equity(request: Request, ident: str, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)):
         user = principal(request)
-        with service.db.transaction() as db:
+        with service.db.read() as db:
             service.readable(db)
             service.authorize(db, user, ident)
             # Revision-aware API: preserve all report versions; UI chooses latest per cutoff.
@@ -226,7 +240,7 @@ def create_app(service=None, origin=None, embedded_worker=False, embedded_collec
     @app.get('/api/v3/data/public-rules')
     def public_rules(request: Request):
         user=principal(request)
-        with service.db.transaction() as db:
+        with service.db.read() as db:
             data_center.guard(db,user)
         if service.mode!='live':
             return {'architecture':'explicit_test_fixtures','exchange_credentials_required':False,'items':[]}

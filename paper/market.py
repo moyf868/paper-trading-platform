@@ -3,6 +3,7 @@ import threading
 import time
 import os
 import json
+from math import ceil
 from urllib.request import getproxies
 import httpx
 from .common import Problem, now_ms, digest, dec
@@ -60,8 +61,9 @@ class Binance:
             raise Problem('NONPUBLIC_BINANCE_ENDPOINT_FORBIDDEN',503)
         # Single collector process; deliberately conservative until target-server rate tests.
         with self.gate:
-            if time.monotonic() < self.blocked_until:
-                raise Problem("BINANCE_RATE_LIMITED", 503)
+            remaining = self.blocked_until - time.monotonic()
+            if remaining > 0:
+                raise Problem("BINANCE_RATE_LIMITED", 503, retry_after=ceil(remaining))
             time.sleep(max(0, self.next_request - time.monotonic()))
             self.next_request = time.monotonic() + .15
         try:
@@ -75,11 +77,20 @@ class Binance:
                 pause = max(60, int(response.headers.get("Retry-After", "60")))
             except ValueError:
                 pause = 60
-            self.blocked_until = time.monotonic() + pause
-            raise Problem("BINANCE_RATE_LIMITED", 503)
+            with self.gate:
+                now = time.monotonic()
+                self.blocked_until = max(self.blocked_until, now + pause)
+                raise Problem("BINANCE_RATE_LIMITED", 503, retry_after=ceil(self.blocked_until - now))
         if response.status_code == 451:
             raise Problem('BINANCE_LOCATION_RESTRICTED', 503, upstream_status=451)
         if response.status_code != 200:
+            if response.status_code == 400:
+                try:
+                    error = response.json()
+                except ValueError:
+                    error = None
+                if isinstance(error, dict) and str(error.get("code")) == "-1021":
+                    raise Problem("BINANCE_API_ERROR", 503, upstream_code="-1021")
             # Keep upstream details out of public errors.
             raise Problem("BINANCE_HTTP_ERROR", 503, upstream_status=response.status_code)
         try:
@@ -159,19 +170,24 @@ class Binance:
                     'received_ms': now_ms(), **({'mark_kline': mark_rows[opened], 'mark_endpoint': UM+'markPriceKlines'} if opened in mark_rows else {})}
                 for opened, row in trades.items()}
 
-    def book(self, instrument):
-        url = ALPHA + "fullDepth" if instrument["market"] == "alpha" else UM + "depth"
+    def book(self, instrument, *, limit=1000):
+        is_alpha = instrument["market"] == "alpha"
+        url = ALPHA + "fullDepth" if is_alpha else UM + "depth"
         requested = now_ms()
-        raw = self.get(url, {"symbol": instrument["symbol"], "limit": 1000})
+        raw = self.get(url, {"symbol": instrument["symbol"], "limit": limit})
         received = now_ms()
         if raw.get("symbol", instrument["symbol"]) != instrument["symbol"]:
             raise Problem("WRONG_BOOK_SYMBOL", 503)
-        book = {"instrument_id": instrument["id"], "endpoint": url, "limit": 1000,
+        book = {"instrument_id": instrument["id"], "endpoint": url, "limit": limit,
                 "requested_ms": requested, "received_ms": received, "source_ms": raw.get("T", raw.get("E")),
                 "source_update_id": str(raw["lastUpdateId"]), "bids": raw["bids"], "asks": raw["asks"]}
         try:
             validate_book(book)
-            if received - requested > 5000 or book["source_ms"] is not None and not -1000 <= received - int(book["source_ms"]) <= 5000:
+            # Alpha fullDepth T/E can lag by minutes. Keep them for evidence only.
+            if received - requested > 5000 or (
+                not is_alpha and book["source_ms"] is not None
+                and not -1000 <= received - int(book["source_ms"]) <= 5000
+            ):
                 raise Problem("STALE_BOOK", 503)
         except Problem as exc:
             exc.rejected_book = book  # internal only; never placed into HTTP error details

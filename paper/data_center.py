@@ -29,7 +29,7 @@ class DataCenter:
     def summary(self, user):
         if self.service.mode == 'live':
             return self.live_summary(user)
-        with self.service.db.transaction() as db:
+        with self.service.db.read() as db:
             self.guard(db, user)
             snapshots, products, hours, fixtures = self.catalog(db)
             latest = snapshots[-1] if snapshots else None
@@ -60,8 +60,9 @@ class DataCenter:
         return products, markets
 
     def live_summary(self, user):
-        with self.service.db.transaction() as db:
+        with self.service.db.read() as db:
             self.guard(db, user)
+            observed_ms = self.service.clock()
             products, markets = self.live_catalog(db)
             totals = {ident: (count, first, last) for ident, count, first, last in db.execute(
                 select(HourInput.instrument_id, func.count(), func.min(HourInput.cutoff_ms), func.max(HourInput.cutoff_ms)).group_by(HourInput.instrument_id))}
@@ -81,12 +82,12 @@ class DataCenter:
                 if market not in getattr(self.service.market, 'enabled_markets', ('alpha','um')):
                     markets[market].update(status='deferred', error='UM_SERVER_VALIDATION_PENDING')
                 markets[market]['collector_status'] = run.status if run else 'not_started'
-                markets[market]['heartbeat_at'] = iso(run.updated_ms) if run else None
+                markets[market]['heartbeat_at'] = iso(run.data.get('last_heartbeat_ms', run.updated_ms)) if run else None
                 # Coverage describes durable data, even if a later retry cannot
                 # rediscover exchangeInfo or has only just started its loop.
                 markets[market]['latest_hours'] = sum(1 for ident, instrument in products.items()
                     if instrument['market'] == market and totals.get(ident, (0, None, None))[2] == current)
-                if run and run.status == 'collecting' and self.service.clock()-run.updated_ms > 120000:
+                if run and run.status == 'collecting' and run.lease_expired(observed_ms):
                     markets[market]['status'] = 'interrupted'
             items = []
             for ident, instrument in sorted(products.items()):
@@ -104,7 +105,7 @@ class DataCenter:
                     'latest_collection_failure': run.data if run and run.status == 'incomplete' else None}
 
     def klines(self, user, ident, kind, hours, end_ms=None):
-        with self.service.db.transaction() as db:
+        with self.service.db.read() as db:
             self.guard(db, user)
             end = (end_ms if end_ms is not None else self.service.clock()) // 3600000 * 3600000
             if end > self.service.clock() or end < hours * 3600000:
@@ -157,7 +158,7 @@ class DataCenter:
                 'missing_open_ms': [t for t in range(start, end, 3600000) if t not in opens]}
 
     def books(self, user, account_id=None, ident=None, status=None, offset=0, limit=20):
-        with self.service.db.transaction() as db:
+        with self.service.db.read() as db:
             self.guard(db, user)
             if user['role'] == 'student':
                 if account_id and account_id != user['account_id']:
@@ -186,7 +187,7 @@ class DataCenter:
 
     @decimal_context
     def book(self, user, sha):
-        with self.service.db.transaction() as db:
+        with self.service.db.read() as db:
             self.guard(db, user)
             order = db.scalar(select(Order).where(Order.evidence_hash == sha))
             if not order:

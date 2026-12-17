@@ -1,6 +1,8 @@
 """Retry policy for public inputs. Never retry a student's execution plan."""
+from contextlib import contextmanager
 import json
 import logging
+import os
 import secrets
 
 from .common import Problem, iso
@@ -9,14 +11,14 @@ from .common import Problem, iso
 RETRY_SECONDS = 60
 ALERT_AFTER = 5
 
-# Exact codes only. A free-text maintenance reason, bad evidence or a rejected
-# book (e.g. CROSSED_BOOK) must never become an automatic resume instruction.
+# Stale or crossed quotes fail the job. Other data corruption, bad evidence
+# and maintenance still require intervention.
 RECOVERABLE_MARKET_ERRORS = frozenset({
     'BINANCE_NETWORK_UNAVAILABLE', 'BINANCE_HTTP_ERROR', 'BINANCE_API_ERROR',
     'BINANCE_INVALID_JSON', 'BINANCE_RATE_LIMITED', 'INCOMPLETE_UNIVERSE',
     'MISSING_CLOSED_HOUR', 'MISSING_MARK_HOUR', 'MISSING_VALUATION',
     'FUNDING_MARK_MISSING', 'RESEARCH_SNAPSHOT_MISSING_OR_STALE',
-    'LIVE_INPUTS_NOT_READY', 'RESEARCH_NOT_READY',
+    'LIVE_INPUTS_NOT_READY', 'RESEARCH_NOT_READY', 'DATABASE_BUSY', 'STALE_BOOK', 'CROSSED_BOOK',
 })
 
 
@@ -67,12 +69,27 @@ class MarketFetch:
         self.succeeded(scope)
         return value
 
-    def _update(self, scope, alert):
-        # The collector and worker may be separate processes on a shared volume.
-        # Serialize read-modify-write with the same service lock in both modes.
-        try:
+    @contextmanager
+    def _alert_lock(self):
+        # An exhausted SQLite writer must not suppress the fifth failure alert.
+        # Lock the stable directory because the alert file is replaced atomically.
+        if self.db.sqlite and os.name == 'posix':
+            import fcntl
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            directory = os.open(self.path.parent, os.O_RDONLY)
+            try:
+                fcntl.flock(directory, fcntl.LOCK_EX)
+                yield
+            finally:
+                os.close(directory)
+        else:
             with self.db.transaction() as db:
                 self.db.lock(db)
+                yield
+
+    def _update(self, scope, alert):
+        try:
+            with self._alert_lock():
                 alerts = json.loads(self.path.read_text('utf-8')) if self.path.exists() else {}
                 if alert is None:
                     if scope not in alerts:
